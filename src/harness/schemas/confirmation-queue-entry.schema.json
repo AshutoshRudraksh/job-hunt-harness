@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "confirmation-queue-entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "queue_id",
+    "kind",
+    "reason",
+    "status",
+    "created_at",
+    "created_by"
+  ],
+  "properties": {
+    "queue_id": {
+      "type": "string",
+      "description": "Minted once at entry creation; the queue_id is the \u00a79.4 subject for queue_decision / duplicate_confirmed / process_candidate_created events."
+    },
+    "kind": {
+      "enum": [
+        "dedupe_match",
+        "process_candidate",
+        "reposted_req",
+        "hold_aging"
+      ],
+      "description": "dedupe_match: an undecided duplicate candidate (\u00a75.4). process_candidate: a calendar-only stage candidate (\u00a75.5). reposted_req: an exact req-ID match against a closed Process (\u00a75.4). hold_aging: an aged unresolved-URL Find awaiting the human's retirement decision (\u00a75.6); deciding it sets status = expired and moves the Find to stale_or_closed."
+    },
+    "subject_find_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "candidate_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Staging reference for a Process candidate that has no find_id/process_id yet (calendar-only evidence, \u00a75.5)."
+    },
+    "matched_process_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "matched_find_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        null
+      ],
+      "description": "Dedupe confidence by basis (\u00a75.4); null for process candidates."
+    },
+    "reason": {
+      "type": "string"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "open",
+        "cleared",
+        "confirmed",
+        "rejected",
+        "expired"
+      ],
+      "description": "open = undecided (an open dedupe_match blocks promotion of its Find, \u00a75.6). cleared = tracker_writer cleared a non-blocking match (Q5). confirmed = human confirmed (a duplicate, or a Process candidate to mint). rejected = human decided against. expired = aged out under the aging rule below."
+    },
+    "decided_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Role that decided. confirmed on a dedupe_match requires the human role (\u00a75.4, Q5)."
+    },
+    "decided_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "decision_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string"
+    }
+  }
+}

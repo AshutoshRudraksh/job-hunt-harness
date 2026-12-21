@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "find-candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "find_id",
+    "employer",
+    "title",
+    "source",
+    "found_by",
+    "found_at",
+    "state"
+  ],
+  "properties": {
+    "find_id": {
+      "type": "string",
+      "description": "Minted once at append, lane-prefixed, never reused (\u00a75.3)."
+    },
+    "employer": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "description": "The URL as received (board, aggregator, forwarded link). Always kept; never silently treated as official."
+    },
+    "official_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri",
+      "description": "The employer's own careers page or its applicant-tracking page for this specific posting only (\u00a75.6). A generic careers index or search page never resolves it. Null until resolved."
+    },
+    "url_fetched_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "req_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "req_id_source": {
+      "enum": [
+        "official_posting",
+        "aggregator",
+        "unknown",
+        null
+      ],
+      "description": "Where the req ID came from, recorded at append time \u2014 before dedupe runs. Only official_posting IDs ground the primary fingerprint (\u00a75.4); an aggregator or agency listing ID is never treated as the employer's req ID."
+    },
+    "posted_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "Posting date where known; feeds the \u00a75.4 fallback fingerprint's posting-date window."
+    },
+    "location": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stated_years": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "As written in the posting; never normalized into a title judgment."
+    },
+    "stated_min_months": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Derived by the \u00a74.3 parsing rule (smallest required figure \u00d7 12). Null when unparseable \u2014 the years checklist item is then unknown, never a silent pass (D3)."
+    },
+    "comp_band": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "sponsorship_state": {
+      "enum": [
+        "stated_eligible",
+        "stated_ineligible",
+        "unstated"
+      ]
+    },
+    "source": {
+      "type": "string"
+    },
+    "found_by": {
+      "type": "string",
+      "description": "Lane/role label."
+    },
+    "found_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "state": {
+      "enum": [
+        "unscored_hold",
+        "queued",
+        "duplicate",
+        "cap_blocked",
+        "stale_or_closed",
+        "excluded",
+        "ineligible"
+      ],
+      "description": "A materialized projection of the Find's lifecycle events: on any disagreement the log-derived state wins and this value is regenerated (\u00a75.6, projection precedence). excluded = the employer_excluded hard block (\u00a74.3); ineligible = the eligibility_untruthful hard block (\u00a74.3); neither is cap_blocked, which records only cap_or_cooldown_active."
+    },
+    "dedupe": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "duplicate_candidate"
+              }
+            },
+            "required": [
+              "result"
+            ]
+          },
+          "then": {
+            "required": [
+              "confidence",
+              "reasons"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "duplicate_candidate",
+            "no_candidate_found"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "description": "By basis (\u00a75.4): exact official-req-ID match = high; non-exact req-ID near-match = medium; fallback = medium when employer+title+location all match, else low. Required when result = duplicate_candidate (the allOf above); a candidate without a confidence and reasons does not validate (\u00a75.4)."
+        },
+        "fingerprint_basis": {
+          "enum": [
+            "official_req_id",
+            "fallback"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "description": "Every candidate reference the dedupe run produced (\u00a75.4). A Find may match several records at once \u2014 a Process and another Find, or two Finds \u2014 and each candidate is decided independently; promotion requires every candidate in this list cleared or decided (\u00a75.6). The dedupe-level matched_process_id / matched_find_id / queue_id fields mirror the strongest still-open candidate, or the confirmed one.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "confidence",
+              "reasons"
+            ],
+            "oneOf": [
+              {
+                "properties": {
+                  "matched_process_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "matched_process_id"
+                ]
+              },
+              {
+                "properties": {
+                  "matched_find_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "matched_find_id"
+                ]
+              }
+            ],
+            "properties": {
+              "confidence": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "fingerprint_basis": {
+                "enum": [
+                  "official_req_id",
+                  "fallback"
+                ]
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "matched_process_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "matched_find_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "queue_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cleared_by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cleared_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "matched_process_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "matched_find_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Find-vs-Find staging match (\u00a75.6): two unpromoted copies of one posting can never both promote."
+        },
+        "queue_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The confirmation-queue entry (\u00a79.6) holding this candidate while undecided. An open candidate blocks promotion (\u00a75.6)."
+        },
+        "cleared_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Role that cleared the match (tracker_writer, \u00a75.4 Q5), with the dedupe_match_cleared event as the record."
+        },
+        "cleared_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

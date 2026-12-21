@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "checklist",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "items",
+    "verdict"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "process_id"
+      ]
+    },
+    {
+      "required": [
+        "find_id"
+      ]
+    }
+  ],
+  "not": {
+    "required": [
+      "process_id",
+      "find_id"
+    ]
+  },
+  "properties": {
+    "process_id": {
+      "type": "string",
+      "description": "Set once the Process exists. Exactly one of process_id / find_id is present: pre-promotion checklists reference the Find; promotion re-points the checklist to the minted process_id, recorded by the promotion's find_state_changed event (\u00a75.6) whose detail names the checklist's new process_id. A checklist is not an event and has no event_id, so a correction event (corrects_event_id, \u00a79.4) can never target it."
+    },
+    "find_id": {
+      "type": "string",
+      "description": "Set pre-promotion, when no process_id exists yet (\u00a75.6)."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "must_have",
+          "state"
+        ],
+        "properties": {
+          "must_have": {
+            "type": "string",
+            "description": "Copied from the posting text (D4)."
+          },
+          "state": {
+            "enum": [
+              "met",
+              "unmet",
+              "unknown"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Which verified claim or evidence supports met/unmet."
+          }
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "evidence_met",
+        "evidence_unmet",
+        "unknown",
+        "cap_blocked"
+      ]
+    },
+    "hard_block_reason": {
+      "enum": [
+        "eligibility_untruthful",
+        "cap_or_cooldown_active",
+        "duplicate_confirmed",
+        "employer_excluded",
+        null
+      ],
+      "description": "The hard-block outcome recorded with the verdict \u2014 one of the four \u00a74.3 hard blocks, or null. verdict = cap_blocked has exactly ONE legal producer \u2014 cap_or_cooldown_active \u2014 and the allOf below enforces hard_block_reason = 'cap_or_cooldown_active' for it. A confirmed duplicate is NOT cap_blocked: its verdict is evidence_unmet with hard_block_reason = 'duplicate_confirmed'; eligibility_untruthful and employer_excluded likewise record their own names with verdict evidence_unmet. verdict = evidence_met or unknown carries hard_block_reason = null (enforced below). cap_blocked may never be produced for sponsorship (D2)."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "cap_blocked"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "hard_block_reason": {
+            "const": "cap_or_cooldown_active"
+          }
+        },
+        "required": [
+          "hard_block_reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "evidence_met"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "hard_block_reason": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "unknown"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "hard_block_reason": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "evidence_unmet"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "hard_block_reason": {
+            "not": {
+              "const": "cap_or_cooldown_active"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

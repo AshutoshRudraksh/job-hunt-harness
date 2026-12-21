@@ -1,0 +1,769 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "harness-config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "human_role",
+    "authorization",
+    "gate",
+    "fit",
+    "sponsorship",
+    "pay",
+    "approval_posture",
+    "tracker_writer",
+    "metrics",
+    "algorithms",
+    "operations"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "human_role": {
+      "type": "string",
+      "description": "Role label of the human. approval_*, human_override, duplicate_confirmed, and stage_outcome_confirmed events require actor = this role (\u00a79.4); agents cannot mint them."
+    },
+    "tracker_writer": {
+      "type": "string",
+      "description": "Role label holding the single-writer lock. A role, never an agent name."
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorized_now",
+        "sponsorship_needed_future",
+        "hard_restrictions",
+        "confirmed"
+      ],
+      "properties": {
+        "authorized_now": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sponsorship_needed_future": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hard_restrictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confirmed": {
+          "const": true,
+          "description": "Self-declared by the user; prefill may not set this block (\u00a76.2)."
+        }
+      }
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total_months": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "per_skill_months": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "target_roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "\u00a76.1 item 3. Taxonomy is per-instance (Q2): starter list generated from the user's profile/resume/goal, confirmed by the user; no family rate renders until taxonomy.version is recorded.",
+      "properties": {
+        "titles_in_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "titles_out_of_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "seniority_band_years": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "taxonomy": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "families"
+          ],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "families": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "generated_from": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "profile",
+                  "resume",
+                  "stated_goal"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "claims_inventory_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Pointer to the verified claims inventory (\u00a76.1 item 4). Claims ship only from this inventory (\u00a77.5 gate 6)."
+    },
+    "geography": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "\u00a76.1 item 6.",
+      "properties": {
+        "locations_in_scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "remote_rules": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "relocation_willing": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "disclosure_posture": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "\u00a76.1 item 7. Feeds dedupe (\u00a75.4) and the cap ledger.",
+      "properties": {
+        "cap_ledger_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Pointer to the cap ledger: a file of cap-ledger-entry records (\u00a79.8). The validator's cap_or_cooldown_active check reads only entries in that shape."
+        },
+        "applied_employers": {
+          "type": "array",
+          "description": "Per-requisition history: employer alone cannot distinguish a repeat requisition from a different role at the same employer.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "employer"
+            ],
+            "properties": {
+              "employer": {
+                "type": "string"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "req_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "official_url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri"
+              },
+              "applied_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "description": "\u00a76.1 item 8. Never auto-derived (\u00a76.2).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "employer",
+          "reason"
+        ],
+        "properties": {
+          "employer": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title_wording_is_gate",
+        "hard_blocks"
+      ],
+      "properties": {
+        "title_wording_is_gate": {
+          "const": false
+        },
+        "years_rule": {
+          "const": "stated_years_within_experience",
+          "description": "\u00a74.3. Parsing of stated_years into stated_min_months is defined in \u00a74.3."
+        },
+        "skills_source": {
+          "const": "verified_claims_inventory",
+          "description": "\u00a74.3 / \u00a76.1 item 4."
+        },
+        "hard_blocks": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "enum": [
+              "eligibility_untruthful",
+              "cap_or_cooldown_active",
+              "duplicate_confirmed",
+              "employer_excluded"
+            ]
+          },
+          "description": "The single canonical list (\u00a74.3), closed: all four entries required, no others permitted \u2014 an empty or shortened list does not validate. cap_blocked is NOT a hard block: it is the label of the outcome when cap_or_cooldown_active fires (\u00a75.6, \u00a79.5), and it may never be produced for sponsorship (D2). A confirmed duplicate is not cap_blocked (\u00a75.6, \u00a79.5)."
+        },
+        "block_flag_choices": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sponsorship_text": {
+              "const": "flag",
+              "description": "D2 is fixed by ruling: sponsorship_text may NEVER be set to block. Config cannot configure D2 away."
+            },
+            "specialist_must_have_unevidenced": {
+              "const": "flag"
+            },
+            "location_mismatch": {
+              "const": "flag"
+            },
+            "pay_band_unstated": {
+              "const": "flag"
+            },
+            "pay_below_floor": {
+              "const": "flag"
+            },
+            "secondary_mismatch": {
+              "const": "flag"
+            }
+          },
+          "description": "Per mismatch type (item 9). Every key is pinned to flag: a secondary mismatch is a flag, never a block (D3), and pay_below_floor in particular can never contradict pay.below_floor_handling = flag_with_reason. Only the enumerated keys exist; no key creates a hard block outside the \u00a74.3 list, and a config setting any key to block does not validate."
+        }
+      }
+    },
+    "fit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numeric_verdict_labels"
+      ],
+      "properties": {
+        "checklist_required": {
+          "const": true,
+          "description": "\u00a74.4."
+        },
+        "verdict_labels": {
+          "const": [
+            "evidence_met",
+            "evidence_unmet",
+            "unknown",
+            "cap_blocked"
+          ],
+          "description": "\u00a74.4. cap_blocked here is the verdict label for the cap_or_cooldown_active outcome only (\u00a79.5)."
+        },
+        "numeric_verdict_labels": {
+          "const": "prohibited"
+        }
+      }
+    },
+    "sponsorship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on_stated_ineligible",
+        "unknown_state"
+      ],
+      "properties": {
+        "on_stated_ineligible": {
+          "const": "flag_and_human_review"
+        },
+        "unknown_state": {
+          "const": "unstated",
+          "description": "\u00a74.2: unstated stays unstated, never inferred."
+        }
+      }
+    },
+    "pay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "below_floor_handling"
+      ],
+      "properties": {
+        "floor": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "floor_semantics": {
+          "enum": [
+            "walk_away",
+            "target",
+            null
+          ]
+        },
+        "company_type_flex": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "company_type",
+              "effective_floor"
+            ],
+            "properties": {
+              "company_type": {
+                "type": "string"
+              },
+              "effective_floor": {
+                "type": "number"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "below_floor_handling": {
+          "const": "flag_with_reason"
+        }
+      }
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "\u00a76.1 item 10. Submission windows are instance config, never universal defaults.",
+      "properties": {
+        "applications_per_day": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "followup_cadence": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hours_per_day": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "submission_windows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "runway": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "\u00a76.1 item 12.",
+      "properties": {
+        "deadline": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "accounts": {
+      "type": "array",
+      "description": "\u00a76.1 item 13 + Q9: opaque label + channel + session-health requirement ONLY. Never an email address or credential; secrets stay in the vault.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "channel"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "session_health_required": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    "approval_posture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draft",
+        "submit",
+        "send",
+        "reach_out"
+      ],
+      "properties": {
+        "draft": {
+          "enum": [
+            "agent_acts",
+            "stage_for_approval",
+            "never"
+          ]
+        },
+        "submit": {
+          "enum": [
+            "stage_for_approval",
+            "never"
+          ]
+        },
+        "send": {
+          "enum": [
+            "stage_for_approval",
+            "never"
+          ]
+        },
+        "reach_out": {
+          "enum": [
+            "stage_for_approval",
+            "never"
+          ]
+        }
+      },
+      "description": "Per-action, never bundled. In v0.1, agent_acts exists for draft only: submit / send / reach_out can never be configured to act without per-item human approval (Q7, \u00a77.1). Execution additionally always passes \u00a77.1 + \u00a77.4."
+    },
+    "adapters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enforces_approval_gate"
+        ],
+        "properties": {
+          "enforces_approval_gate": {
+            "type": "boolean",
+            "description": "Declares intent only. Leaving draft_only requires passing the conformance test (\u00a77.1, Q8), including \u00a77.8 where applicable."
+          },
+          "mode": {
+            "enum": [
+              "full",
+              "draft_only"
+            ]
+          },
+          "conformance_test_passed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "mode": {
+                  "const": "full"
+                }
+              },
+              "required": [
+                "mode"
+              ]
+            },
+            "then": {
+              "required": [
+                "conformance_test_passed_at"
+              ],
+              "properties": {
+                "conformance_test_passed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "description": "Undeclared adapter = draft_only (\u00a77.1). mode = full with a null or absent conformance_test_passed_at does not validate: full mode is attested, never self-declared (Q8)."
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "screen_definition",
+        "screen_excludes",
+        "rate_requires",
+        "small_n_method"
+      ],
+      "description": "Fixed D1 rendering constants. The suppression parameters (min_support_n, completeness_floor) live ONLY in algorithms.rate_suppression below \u2014 one home, no mirror (\u00a74.1).",
+      "properties": {
+        "screen_definition": {
+          "const": "first_live_human_stage"
+        },
+        "screen_excludes": {
+          "const": [
+            "oa_only",
+            "booked_not_held",
+            "ai_led_interview",
+            "one_way_video"
+          ]
+        },
+        "rate_requires": {
+          "const": [
+            "cohort",
+            "definition",
+            "outcome_column",
+            "snapshot_date"
+          ]
+        },
+        "small_n_method": {
+          "const": "clopper_pearson_95"
+        }
+      }
+    },
+    "algorithms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rate_suppression"
+      ],
+      "description": "Registry pins (\u00a74.0). An instance runs exactly the versions pinned here; changing a version is a deliberate config change.",
+      "properties": {
+        "rate_suppression": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "min_support_n",
+            "completeness_floor"
+          ],
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "min_support_n": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 30
+            },
+            "completeness_floor": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.9
+            }
+          }
+        }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retry_cap",
+        "hold_aging_days",
+        "posting_window_days",
+        "fetch_freshness_days"
+      ],
+      "description": "Operational parameters (\u00a74.0): single integers/durations, each with exactly one home \u2014 here. Prose names them; it never restates a value. The object itself is required in config (top-level required above): a config without operations does not validate.",
+      "properties": {
+        "retry_cap": {
+          "const": 3,
+          "description": "\u00a77.8 gentle-retry cap: max attempts total, ruled Dec 20, 2026. A checkpoint stops all attempts regardless of the remaining count."
+        },
+        "hold_aging_days": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 14,
+          "description": "\u00a75.6 / \u00a78: a Find or queue entry older than this is surfaced/escalated with its reason."
+        },
+        "posting_window_days": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 90,
+          "description": "\u00a75.4 fallback-fingerprint posting-date window length."
+        },
+        "fetch_freshness_days": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 7,
+          "description": "\u00a77.2: an official-URL fetch older than this does not satisfy a step that requires a fetch."
+        }
+      }
+    },
+    "drafting": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "\u00a77.7 anti-slop drafting gate configuration.",
+      "properties": {
+        "exemplar_corpus_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Pointer to the user's own exemplar corpus (real sent mail + named exemplar drafts) used by the \u00a77.7 layer-3 voice anchor."
+        }
+      }
+    },
+    "prefill": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confirmed"
+        ],
+        "properties": {
+          "value": {},
+          "prefill_source": {
+            "enum": [
+              "resume",
+              "profile",
+              "email",
+              "user_typed",
+              "generated_starter"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "conflict_values": {
+            "type": "array",
+            "description": "Other sources' values, kept visible until the user picks (\u00a76.2)."
+          }
+        }
+      },
+      "description": "Per-field prefill provenance for intake fields. Unconfirmed values gate nothing."
+    },
+    "plugins": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional side plugins (B-04 fix, v0.1.4). Absent = no plugins installed. Plugin-facing configuration lives here, inside the closed config schema, so a plugin never needs an unlisted key; enabling a plugin changes no gate and no other schema, and the core validates and runs identically with this object absent.",
+      "properties": {
+        "vocab_coaching": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Live vocab coaching (\u00a714 addendum). Opt-in; off unless enabled here.",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "reference_shelf": {
+              "type": "array",
+              "description": "The masters' reference shelf (\u00a714): the practitioner vocabularies the plugin draws candidate terms from before any generic coinage. Shelf membership is configuration, never plugin-hardcoded; array order is the draw order.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Where the vocabulary or its root-source reading list lives (a publication, a posted list, a local file reference)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

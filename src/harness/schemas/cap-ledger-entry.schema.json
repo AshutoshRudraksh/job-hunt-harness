@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cap-ledger-entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "employer",
+    "scope",
+    "kind",
+    "source",
+    "recorded_at"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "requisition"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "req_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "req_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "max_applications"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "limit": {
+            "type": "integer"
+          },
+          "window_days": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "window_days"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "cooldown"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "cooldown_until": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cooldown_until"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "employer": {
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "employer",
+        "requisition"
+      ],
+      "description": "Whether the cap binds the whole employer or one requisition."
+    },
+    "req_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Required non-null when scope = requisition (the allOf above enforces it; normalized per \u00a75.4)."
+    },
+    "kind": {
+      "enum": [
+        "max_applications",
+        "cooldown"
+      ]
+    },
+    "limit": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "For max_applications: the maximum permitted applications inside window_days."
+    },
+    "window_days": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "cooldown_until": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "For cooldown: the first date the pursuit may resume."
+    },
+    "source": {
+      "type": "string",
+      "description": "Where the cap came from (employer notice, portal message, user ruling) \u2014 a pointer, never prose-only."
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

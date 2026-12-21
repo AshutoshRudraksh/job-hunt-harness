@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "type",
+    "at",
+    "actor",
+    "evidence_source"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "process_id"
+      ],
+      "properties": {
+        "process_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "find_id": {
+          "type": "null"
+        },
+        "queue_id": {
+          "type": "null"
+        },
+        "run_id": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "required": [
+        "find_id"
+      ],
+      "properties": {
+        "find_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "process_id": {
+          "type": "null"
+        },
+        "queue_id": {
+          "type": "null"
+        },
+        "run_id": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "required": [
+        "queue_id"
+      ],
+      "properties": {
+        "queue_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "process_id": {
+          "type": "null"
+        },
+        "find_id": {
+          "type": "null"
+        },
+        "run_id": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "required": [
+        "run_id"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "process_id": {
+          "type": "null"
+        },
+        "find_id": {
+          "type": "null"
+        },
+        "queue_id": {
+          "type": "null"
+        }
+      }
+    }
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "process_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Subject option 1 of 4: exactly one subject is present-and-non-null (the oneOf above pins the chosen subject to a string and the other three to null-or-absent). Process-scoped events carry process_id. See the serializer contract after this schema."
+    },
+    "find_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Subject option 2 of 4: Find-scoped events (the whole pre-promotion lifecycle: find_appended, find_state_changed, dedupe_match_cleared, capability_blocked on a Find) carry find_id \u2014 a Find has no process_id before promotion (\u00a75.3)."
+    },
+    "queue_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Subject option 3 of 4: queue-scoped events (queue_decision, duplicate_confirmed, process_candidate_created) carry the confirmation-queue entry ID (\u00a79.6)."
+    },
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Subject option 4 of 4: run/cohort-scoped events (run_incomplete, capability_blocked at run scope, reconciliation_completed) carry run_id."
+    },
+    "application_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Null for application-less processes (\u00a75.5)."
+    },
+    "origin": {
+      "enum": [
+        "application",
+        "outreach",
+        "referral",
+        "inbound",
+        "agency",
+        null
+      ],
+      "description": "Set on process_created only (\u00a75.5); this field is origin's schema home."
+    },
+    "type": {
+      "enum": [
+        "process_created",
+        "application_submitted",
+        "stage_reached",
+        "stage_outcome_confirmed",
+        "debrief_recorded",
+        "gap_recorded",
+        "gap_closed",
+        "employer_response",
+        "rejection",
+        "offer",
+        "outreach_sent",
+        "followup_sent",
+        "reply_received",
+        "approval_granted",
+        "approval_denied",
+        "approval_text_only",
+        "send_executed",
+        "submit_executed",
+        "human_override",
+        "correction",
+        "reconciliation_completed",
+        "run_incomplete",
+        "capability_blocked",
+        "find_appended",
+        "find_state_changed",
+        "dedupe_match_cleared",
+        "duplicate_confirmed",
+        "queue_decision",
+        "process_candidate_created",
+        "note"
+      ],
+      "description": "There is NO separate screen event type: a D1 screen is recorded as exactly one stage_reached event with stage = 'screen' (held, not booked, not OA-only) \u2014 one event per stage, never two, so funnels cannot double-count. approval_text_only is distinct from approval_granted: text approval never authorizes a send (\u00a77.1). Human-only types \u2014 approval_*, human_override, stage_outcome_confirmed, duplicate_confirmed \u2014 require actor = the configured human role (\u00a79.1 human_role) AND the human confirmation append path; agent channels cannot write them at all (\u00a77.1). employer_response = first employer-initiated contact of any kind excluding auto-acknowledgements, kind recorded (\u00a75.8). reply_received must carry the \u00a75.8 minimum (channel, kind, linked outreach event + touch number in detail). reconciliation_completed records that tracker+calendar+mail were reconciled for a window; its detail must carry window_start, window_end, and sources_reconciled[]; until it exists, output for that window is provisional (\u00a78). capability_blocked records a degraded-mode block: detail names the blocked action and the missing capability, and detail.outcome = 'blocked_missing_capability' (\u00a77.2). queue_decision records a confirmation-queue decision (detail: decision + reason, \u00a79.6); dedupe_match_cleared and duplicate_confirmed are the two dedupe decisions with their own types (\u00a75.4). A dedupe decision emits both its typed event and a queue_decision event; a decision on any other queue kind emits the queue_decision alone (\u00a75.4, emission rule). find_state_changed records a Find state transition (detail: from_state, to_state; on a dedupe re-point, repointed_from_find_id + repointed_to_process_id, \u00a75.6)."
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor": {
+      "type": "string",
+      "description": "Role label. Reserved human-only types are listed in the type description above; the append-path enforcement is \u00a77.1."
+    },
+    "evidence_source": {
+      "enum": [
+        "tracker",
+        "mail",
+        "portal",
+        "calendar",
+        "confirmation",
+        "human_report"
+      ],
+      "description": "'tracker' = the tracker's log-backed record system, never a regenerated view (\u00a75.2)."
+    },
+    "evidence_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stage": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "For stage_reached: a rung of the canonical ladder (applied/screen/round/final/offer, Q10) plus an optional free sublabel in detail. Monotonic, recorded separately from status."
+    },
+    "stage_status": {
+      "enum": [
+        "held",
+        "booked",
+        "cancelled",
+        "rescheduled",
+        "no_show",
+        null
+      ],
+      "description": "Booked != held (\u00a75.5). A stage with no stage_outcome_confirmed event renders as 'booked, unconfirmed'."
+    },
+    "payload_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Required on approval_granted, send_executed, and submit_executed; must match (\u00a77.1)."
+    },
+    "instruction_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Binds an approval/execution chain to an instruction record (\u00a79.7); a denial locks the payload until a new instruction_id appears (\u00a77.1)."
+    },
+    "corrects_event_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Required when type = correction; the corrected event is never modified (\u00a75.2)."
+    },
+    "incomplete": {
+      "type": "boolean",
+      "default": false
+    },
+    "detail": {
+      "type": "object",
+      "description": "Event-type-specific fields."
+    }
+  }
+}

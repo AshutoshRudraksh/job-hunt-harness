@@ -1,0 +1,3016 @@
+{
+  "spec_version": "0.1.4",
+  "source": "Fixtures-refreshed-v0.1.4.md (refreshed Markdown record set, RC-01..RC-23 + shared config)",
+  "records": [
+    {
+      "id": "shared_config_v013",
+      "case": "shared",
+      "schema": "harness-config",
+      "expected": "pass",
+      "record": {
+        "version": "0.1.3",
+        "human_role": "human",
+        "tracker_writer": "tracker_writer",
+        "authorization": {
+          "authorized_now": true,
+          "sponsorship_needed_future": true,
+          "hard_restrictions": [],
+          "confirmed": true
+        },
+        "experience": {
+          "total_months": 36
+        },
+        "gate": {
+          "title_wording_is_gate": false,
+          "years_rule": "stated_years_within_experience",
+          "skills_source": "verified_claims_inventory",
+          "hard_blocks": [
+            "eligibility_untruthful",
+            "cap_or_cooldown_active",
+            "duplicate_confirmed",
+            "employer_excluded"
+          ],
+          "block_flag_choices": {
+            "sponsorship_text": "flag",
+            "specialist_must_have_unevidenced": "flag",
+            "location_mismatch": "flag",
+            "pay_band_unstated": "flag",
+            "pay_below_floor": "flag",
+            "secondary_mismatch": "flag"
+          }
+        },
+        "fit": {
+          "checklist_required": true,
+          "verdict_labels": [
+            "evidence_met",
+            "evidence_unmet",
+            "unknown",
+            "cap_blocked"
+          ],
+          "numeric_verdict_labels": "prohibited"
+        },
+        "sponsorship": {
+          "on_stated_ineligible": "flag_and_human_review",
+          "unknown_state": "unstated"
+        },
+        "pay": {
+          "floor": null,
+          "floor_semantics": null,
+          "below_floor_handling": "flag_with_reason"
+        },
+        "approval_posture": {
+          "draft": "agent_acts",
+          "submit": "stage_for_approval",
+          "send": "stage_for_approval",
+          "reach_out": "stage_for_approval"
+        },
+        "operations": {
+          "retry_cap": 3,
+          "hold_aging_days": 14,
+          "posting_window_days": 90,
+          "fetch_freshness_days": 7
+        },
+        "metrics": {
+          "screen_definition": "first_live_human_stage",
+          "screen_excludes": [
+            "oa_only",
+            "booked_not_held",
+            "ai_led_interview",
+            "one_way_video"
+          ],
+          "rate_requires": [
+            "cohort",
+            "definition",
+            "outcome_column",
+            "snapshot_date"
+          ],
+          "small_n_method": "clopper_pearson_95"
+        },
+        "algorithms": {
+          "rate_suppression": {
+            "version": 1,
+            "min_support_n": 30,
+            "completeness_floor": 0.9
+          }
+        },
+        "history": {
+          "cap_ledger_ref": "fixtures/cap_ledger_syn.jsonl"
+        },
+        "adapters": {
+          "mail_primary": {
+            "enforces_approval_gate": true,
+            "mode": "full",
+            "conformance_test_passed_at": "2026-11-20T09:00:00-08:00"
+          }
+        }
+      },
+      "entry_id": "shared:shared_config_v013"
+    },
+    {
+      "id": "EVT-SYN-0101",
+      "case": "RC-01",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0101",
+        "process_id": "PRC-SYN-0001",
+        "application_id": "APP-SYN-0001",
+        "origin": "application",
+        "type": "process_created",
+        "at": "2026-12-01T09:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "employer": "Northstar Systems",
+          "title": "Backend Engineer"
+        }
+      },
+      "entry_id": "RC-01:EVT-SYN-0101"
+    },
+    {
+      "id": "QUEUE-SYN-0101",
+      "case": "RC-01",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-0101",
+        "kind": "process_candidate",
+        "subject_find_id": null,
+        "candidate_ref": "CAL-SYN-0007",
+        "matched_process_id": null,
+        "matched_find_id": null,
+        "confidence": "medium",
+        "reason": "Calendar invite CAL-SYN-0007 (Kestrel Labs intro call) has no matching application or Process",
+        "reasons": [
+          "calendar_only_stage_evidence",
+          "no_matching_application_row"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-15T10:35:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-01:QUEUE-SYN-0101"
+    },
+    {
+      "id": "EVT-SYN-0101B",
+      "case": "RC-01",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0101B",
+        "queue_id": "QUEUE-SYN-0101",
+        "type": "process_candidate_created",
+        "at": "2026-12-15T10:35:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "calendar",
+        "evidence_ref": "CAL-SYN-0007",
+        "detail": {
+          "employer": "Kestrel Labs",
+          "stage_evidence": "live human stage (intro call)"
+        }
+      },
+      "entry_id": "RC-01:EVT-SYN-0101B"
+    },
+    {
+      "id": "EVT-SYN-0102A",
+      "case": "RC-01",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0102A",
+        "queue_id": "QUEUE-SYN-0101",
+        "type": "queue_decision",
+        "at": "2026-12-16T08:59:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "CAL-SYN-0007",
+        "detail": {
+          "status": "confirmed",
+          "reason": "Confirmed live recruiter intro call at Kestrel Labs"
+        }
+      },
+      "entry_id": "RC-01:EVT-SYN-0102A"
+    },
+    {
+      "id": "EVT-SYN-0102",
+      "case": "RC-01",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0102",
+        "process_id": "PRC-SYN-0101",
+        "application_id": null,
+        "origin": "inbound",
+        "type": "process_created",
+        "at": "2026-12-16T09:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-0101",
+        "detail": {
+          "employer": "Kestrel Labs",
+          "title": "role-shaped opportunity (title not yet known)"
+        }
+      },
+      "entry_id": "RC-01:EVT-SYN-0102"
+    },
+    {
+      "id": "EVT-SYN-0103",
+      "case": "RC-01",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0103",
+        "process_id": "PRC-SYN-0101",
+        "application_id": null,
+        "type": "stage_reached",
+        "at": "2026-12-15T10:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "calendar",
+        "evidence_ref": "CAL-SYN-0007",
+        "stage": "screen",
+        "stage_status": "booked"
+      },
+      "entry_id": "RC-01:EVT-SYN-0103"
+    },
+    {
+      "id": "EVT-SYN-0104",
+      "case": "RC-01",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0104",
+        "process_id": "PRC-SYN-0101",
+        "application_id": null,
+        "type": "stage_outcome_confirmed",
+        "at": "2026-12-16T09:05:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "stage": "screen",
+        "stage_status": "held",
+        "detail": {
+          "confirms_event_id": "EVT-SYN-0103"
+        }
+      },
+      "entry_id": "RC-01:EVT-SYN-0104"
+    },
+    {
+      "id": "EVT-SYN-0106",
+      "case": "RC-01",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0106",
+        "queue_id": "QUEUE-SYN-0101",
+        "type": "queue_decision",
+        "at": "2026-12-16T09:00:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "CAL-SYN-0007",
+        "detail": {
+          "status": "rejected",
+          "reason": "informational chat, not a job-search process"
+        }
+      },
+      "entry_id": "RC-01:EVT-SYN-0106"
+    },
+    {
+      "id": "EVT-SYN-0201",
+      "case": "RC-02",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0201",
+        "process_id": "PRC-SYN-0201",
+        "application_id": "APP-SYN-0201",
+        "origin": "application",
+        "type": "process_created",
+        "at": "2026-12-02T09:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "employer": "Harbor Analytics",
+          "title": "Software Engineer"
+        }
+      },
+      "entry_id": "RC-02:EVT-SYN-0201"
+    },
+    {
+      "id": "EVT-SYN-0202",
+      "case": "RC-02",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0202",
+        "process_id": "PRC-SYN-0201",
+        "application_id": "APP-SYN-0201",
+        "type": "application_submitted",
+        "at": "2026-12-02T09:05:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "confirmation",
+        "evidence_ref": "PORTAL-SYN-0201"
+      },
+      "entry_id": "RC-02:EVT-SYN-0202"
+    },
+    {
+      "id": "EVT-SYN-0203",
+      "case": "RC-02",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0203",
+        "process_id": "PRC-SYN-0201",
+        "application_id": "APP-SYN-0201",
+        "type": "stage_reached",
+        "at": "2026-12-10T11:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "calendar",
+        "evidence_ref": "CAL-SYN-0201",
+        "stage": "screen",
+        "stage_status": "booked"
+      },
+      "entry_id": "RC-02:EVT-SYN-0203"
+    },
+    {
+      "id": "EVT-SYN-0204",
+      "case": "RC-02",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0204",
+        "process_id": "PRC-SYN-0201",
+        "application_id": "APP-SYN-0201",
+        "type": "stage_reached",
+        "at": "2026-12-11T15:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "calendar",
+        "evidence_ref": "CAL-SYN-0201-R1",
+        "stage": "screen",
+        "stage_status": "rescheduled"
+      },
+      "entry_id": "RC-02:EVT-SYN-0204"
+    },
+    {
+      "id": "EVT-SYN-0205",
+      "case": "RC-02",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0205",
+        "process_id": "PRC-SYN-0201",
+        "application_id": "APP-SYN-0201",
+        "type": "stage_outcome_confirmed",
+        "at": "2026-12-12T16:30:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "stage": "screen",
+        "stage_status": "held",
+        "detail": {
+          "confirms_event_id": "EVT-SYN-0204"
+        }
+      },
+      "entry_id": "RC-02:EVT-SYN-0205"
+    },
+    {
+      "id": "EVT-SYN-0301",
+      "case": "RC-03",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0301",
+        "process_id": "PRC-SYN-0301",
+        "application_id": null,
+        "origin": "referral",
+        "type": "process_created",
+        "at": "2026-12-05T10:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "mail",
+        "evidence_ref": "MSG-SYN-0301",
+        "detail": {
+          "employer": "Meridian Robotics",
+          "title": "Applied AI Engineer"
+        }
+      },
+      "entry_id": "RC-03:EVT-SYN-0301"
+    },
+    {
+      "id": "EVT-SYN-0302",
+      "case": "RC-03",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0302",
+        "process_id": "PRC-SYN-0301",
+        "application_id": null,
+        "type": "stage_reached",
+        "at": "2026-12-09T14:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "calendar",
+        "evidence_ref": "CAL-SYN-0301",
+        "stage": "round",
+        "stage_status": "booked"
+      },
+      "entry_id": "RC-03:EVT-SYN-0302"
+    },
+    {
+      "id": "EVT-SYN-0303",
+      "case": "RC-03",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0303",
+        "process_id": "PRC-SYN-0301",
+        "application_id": null,
+        "type": "stage_outcome_confirmed",
+        "at": "2026-12-09T15:10:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "stage": "round",
+        "stage_status": "held",
+        "detail": {
+          "confirms_event_id": "EVT-SYN-0302"
+        }
+      },
+      "entry_id": "RC-03:EVT-SYN-0303"
+    },
+    {
+      "id": "APP-SYN-0401",
+      "case": "RC-04",
+      "schema": "application",
+      "expected": "pass",
+      "record": {
+        "application_id": "APP-SYN-0401",
+        "process_id": "PRC-SYN-0401",
+        "employer": "Northstar Systems",
+        "title": "Software Engineer",
+        "req_id": "REQ-SYN-1001",
+        "official_url": "https://careers.northstar.example.test/jobs/REQ-SYN-1001",
+        "submitted_at": "2026-11-24T10:00:00-08:00",
+        "account_label": "primary-portal"
+      },
+      "entry_id": "RC-04:APP-SYN-0401"
+    },
+    {
+      "id": "FIND-SYN-0402",
+      "case": "RC-04",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-0402",
+        "employer": "Northstar Systems",
+        "title": "Software Engineer",
+        "source_url": "https://board.example.test/northstar/REQ-SYN-1001",
+        "official_url": "https://careers.northstar.example.test/jobs/REQ-SYN-1001",
+        "url_fetched_at": "2026-12-16T08:00:00-08:00",
+        "req_id": "REQ-SYN-1001",
+        "req_id_source": "official_posting",
+        "posted_at": "2026-12-01",
+        "location": "New York, NY",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_eligible",
+        "source": "finder_lane_a",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-16T07:55:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "duplicate_candidate",
+          "confidence": "high",
+          "fingerprint_basis": "official_req_id",
+          "reasons": [
+            "exact_official_req_id_match"
+          ],
+          "candidates": [
+            {
+              "confidence": "high",
+              "fingerprint_basis": "official_req_id",
+              "reasons": [
+                "exact_official_req_id_match"
+              ],
+              "matched_process_id": "PRC-SYN-0401",
+              "queue_id": "QUEUE-SYN-0401"
+            }
+          ],
+          "matched_process_id": "PRC-SYN-0401",
+          "matched_find_id": null,
+          "queue_id": "QUEUE-SYN-0401"
+        }
+      },
+      "entry_id": "RC-04:FIND-SYN-0402"
+    },
+    {
+      "id": "QUEUE-SYN-0401",
+      "case": "RC-04",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-0401",
+        "kind": "dedupe_match",
+        "subject_find_id": "FIND-SYN-0402",
+        "candidate_ref": null,
+        "matched_process_id": "PRC-SYN-0401",
+        "matched_find_id": null,
+        "confidence": "high",
+        "reason": "Exact normalized employer + official req_id (REQ-SYN-1001) match against PRC-SYN-0401",
+        "reasons": [
+          "exact_official_req_id_match"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-16T08:01:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-04:QUEUE-SYN-0401"
+    },
+    {
+      "id": "EVT-SYN-0401",
+      "case": "RC-04",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0401",
+        "queue_id": "QUEUE-SYN-0401",
+        "type": "duplicate_confirmed",
+        "at": "2026-12-16T09:10:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-0401",
+        "detail": {
+          "subject_find_id": "FIND-SYN-0402",
+          "matched_process_id": "PRC-SYN-0401"
+        }
+      },
+      "entry_id": "RC-04:EVT-SYN-0401"
+    },
+    {
+      "id": "EVT-SYN-0401B",
+      "case": "RC-04",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0401B",
+        "queue_id": "QUEUE-SYN-0401",
+        "type": "queue_decision",
+        "at": "2026-12-16T09:10:01-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-0401",
+        "detail": {
+          "status": "confirmed",
+          "reason": "Same req REQ-SYN-1001 as PRC-SYN-0401"
+        }
+      },
+      "entry_id": "RC-04:EVT-SYN-0401B"
+    },
+    {
+      "id": "EVT-SYN-0401C",
+      "case": "RC-04",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0401C",
+        "find_id": "FIND-SYN-0402",
+        "type": "find_state_changed",
+        "at": "2026-12-16T09:10:02-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "evidence_ref": "EVT-SYN-0401",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "duplicate",
+          "reason": "duplicate_confirmed"
+        }
+      },
+      "entry_id": "RC-04:EVT-SYN-0401C"
+    },
+    {
+      "id": "EVT-SYN-0402",
+      "case": "RC-04",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0402",
+        "find_id": "FIND-SYN-0402",
+        "type": "dedupe_match_cleared",
+        "at": "2026-12-16T09:15:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "evidence_ref": "QUEUE-SYN-0401",
+        "detail": {
+          "cleared_process_id": "PRC-SYN-0401",
+          "reason": "Different team and requisition body confirmed"
+        }
+      },
+      "entry_id": "RC-04:EVT-SYN-0402"
+    },
+    {
+      "id": "EVT-SYN-0402B",
+      "case": "RC-04",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0402B",
+        "queue_id": "QUEUE-SYN-0401",
+        "type": "queue_decision",
+        "at": "2026-12-16T09:15:01-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "evidence_ref": "EVT-SYN-0402",
+        "detail": {
+          "status": "cleared",
+          "reason": "False positive cleared with reason"
+        }
+      },
+      "entry_id": "RC-04:EVT-SYN-0402B"
+    },
+    {
+      "id": "FIND-SYN-0501",
+      "case": "RC-05",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-0501",
+        "employer": "Redwood Data Corp",
+        "title": "Applied AI Engineer",
+        "source_url": "https://board.example.test/redwood/501",
+        "official_url": "https://careers.redwooddata.example.test/jobs/R-501",
+        "url_fetched_at": "2026-12-16T10:00:00-08:00",
+        "req_id": "R-501",
+        "req_id_source": "official_posting",
+        "posted_at": "2026-12-14",
+        "location": "San Francisco, CA",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_ineligible",
+        "source": "finder_lane_a",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-16T09:55:00-08:00",
+        "state": "queued",
+        "dedupe": {
+          "result": "no_candidate_found",
+          "fingerprint_basis": "official_req_id"
+        }
+      },
+      "entry_id": "RC-05:FIND-SYN-0501"
+    },
+    {
+      "id": "CHECKLIST-SYN-0501",
+      "case": "RC-05",
+      "schema": "checklist",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-0501",
+        "items": [
+          {
+            "must_have": "2+ years software engineering",
+            "state": "met",
+            "basis": "config experience.total_months = 36"
+          },
+          {
+            "must_have": "Python production services",
+            "state": "met",
+            "basis": "verified_claims_inventory"
+          }
+        ],
+        "verdict": "evidence_met",
+        "hard_block_reason": null
+      },
+      "entry_id": "RC-05:CHECKLIST-SYN-0501"
+    },
+    {
+      "id": "EVT-SYN-0501",
+      "case": "RC-05",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0501",
+        "find_id": "FIND-SYN-0501",
+        "type": "find_appended",
+        "at": "2026-12-16T09:55:00-08:00",
+        "actor": "finder_lane_a",
+        "evidence_source": "portal",
+        "evidence_ref": "https://careers.redwooddata.example.test/jobs/R-501"
+      },
+      "entry_id": "RC-05:EVT-SYN-0501"
+    },
+    {
+      "id": "EVT-SYN-0502",
+      "case": "RC-05",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0502",
+        "find_id": "FIND-SYN-0501",
+        "type": "find_state_changed",
+        "at": "2026-12-16T10:02:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "queued",
+          "flags": [
+            "sponsorship_text:stated_ineligible -> flag_and_human_review"
+          ]
+        }
+      },
+      "entry_id": "RC-05:EVT-SYN-0502"
+    },
+    {
+      "id": "EVT-SYN-0611",
+      "case": "RC-06",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0611",
+        "process_id": "PRC-SYN-0601",
+        "application_id": "APP-SYN-0601",
+        "type": "application_submitted",
+        "at": "2026-11-20T10:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "confirmation"
+      },
+      "entry_id": "RC-06:EVT-SYN-0611"
+    },
+    {
+      "id": "EVT-SYN-0643",
+      "case": "RC-06",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0643",
+        "process_id": "PRC-SYN-0601",
+        "application_id": "APP-SYN-0601",
+        "type": "employer_response",
+        "at": "2026-11-27T10:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "mail",
+        "evidence_ref": "MAIL-SYN-0601",
+        "detail": {
+          "kind": "rejection"
+        }
+      },
+      "entry_id": "RC-06:EVT-SYN-0643"
+    },
+    {
+      "id": "EVT-SYN-0650",
+      "case": "RC-06",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0650",
+        "process_id": "PRC-SYN-0605",
+        "application_id": "APP-SYN-0605",
+        "type": "followup_sent",
+        "at": "2026-12-01T10:00:00-08:00",
+        "actor": "outreach_agent",
+        "evidence_source": "mail",
+        "evidence_ref": "SENT-SYN-0605"
+      },
+      "entry_id": "RC-06:EVT-SYN-0650"
+    },
+    {
+      "id": "EVT-SYN-0657",
+      "case": "RC-06",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0657",
+        "process_id": "PRC-SYN-0613",
+        "application_id": "APP-SYN-0613",
+        "type": "note",
+        "at": "2026-11-20T10:01:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "mail",
+        "evidence_ref": "MAIL-SYN-0613",
+        "detail": {
+          "mail_kind": "auto_acknowledgement",
+          "note": "auto-acknowledgement; excluded from employer_response (\u00a75.8)"
+        }
+      },
+      "entry_id": "RC-06:EVT-SYN-0657"
+    },
+    {
+      "id": "EVT-SYN-0601",
+      "case": "RC-06",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0601",
+        "type": "reconciliation_completed",
+        "at": "2026-12-18T18:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "window_start": "2026-11-16",
+          "window_end": "2026-12-18",
+          "sources_reconciled": [
+            "tracker",
+            "calendar",
+            "mail"
+          ],
+          "cohort": "applications submitted in window"
+        },
+        "run_id": "RUN-SYN-0601"
+      },
+      "entry_id": "RC-06:EVT-SYN-0601"
+    },
+    {
+      "id": "EVT-SYN-0701",
+      "case": "RC-07",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0701",
+        "process_id": "PRC-SYN-0701",
+        "application_id": "APP-SYN-0701",
+        "origin": "application",
+        "type": "process_created",
+        "at": "2026-12-03T09:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "employer": "Summit Cloud",
+          "title": "Platform Engineer"
+        }
+      },
+      "entry_id": "RC-07:EVT-SYN-0701"
+    },
+    {
+      "id": "INSTR-SYN-0001",
+      "case": "RC-07",
+      "schema": "instruction",
+      "expected": "pass",
+      "record": {
+        "instruction_id": "INSTR-SYN-0001",
+        "issued_by": "human",
+        "issued_at": "2026-12-14T09:00:00-08:00",
+        "scope": "PRC-SYN-0701",
+        "status": "superseded"
+      },
+      "entry_id": "RC-07:INSTR-SYN-0001"
+    },
+    {
+      "id": "DRAFT-SYN-0701",
+      "case": "RC-07",
+      "schema": "draft",
+      "expected": "pass",
+      "record": {
+        "draft_id": "DRAFT-SYN-0701",
+        "kind": "followup",
+        "body": "Hi Taylor, following up on my application for Platform Engineer at Summit Cloud.",
+        "payload_sha256": "10dc4643f1efb37b60915c31bf9569ef2c7c3c09e548455901cb7c46667c0c82",
+        "instruction_id": "INSTR-SYN-0001",
+        "status": "denied",
+        "created_at": "2026-12-14T09:05:00-08:00",
+        "created_by": "outreach_agent"
+      },
+      "entry_id": "RC-07:DRAFT-SYN-0701"
+    },
+    {
+      "id": "EVT-SYN-0702",
+      "case": "RC-07",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0702",
+        "process_id": "PRC-SYN-0701",
+        "application_id": "APP-SYN-0701",
+        "type": "approval_denied",
+        "at": "2026-12-14T09:10:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "payload_sha256": "10dc4643f1efb37b60915c31bf9569ef2c7c3c09e548455901cb7c46667c0c82",
+        "instruction_id": "INSTR-SYN-0001",
+        "detail": {
+          "reason": "Hold off until next week"
+        }
+      },
+      "entry_id": "RC-07:EVT-SYN-0702"
+    },
+    {
+      "id": "INSTR-SYN-0002",
+      "case": "RC-07",
+      "schema": "instruction",
+      "expected": "pass",
+      "record": {
+        "instruction_id": "INSTR-SYN-0002",
+        "issued_by": "human",
+        "issued_at": "2026-12-18T10:00:00-08:00",
+        "scope": "PRC-SYN-0701",
+        "status": "active"
+      },
+      "entry_id": "RC-07:INSTR-SYN-0002"
+    },
+    {
+      "id": "DRAFT-SYN-0702",
+      "case": "RC-07",
+      "schema": "draft",
+      "expected": "pass",
+      "record": {
+        "draft_id": "DRAFT-SYN-0702",
+        "kind": "followup",
+        "body": "Hi Taylor, checking in on my Platform Engineer application at Summit Cloud with updated availability.",
+        "payload_sha256": "4795d8dd1111f8a4c4b9ab1b90cc8b70ebebac8f58190e89d39e8f48dc66968d",
+        "instruction_id": "INSTR-SYN-0002",
+        "status": "approved",
+        "created_at": "2026-12-18T10:02:00-08:00",
+        "created_by": "outreach_agent"
+      },
+      "entry_id": "RC-07:DRAFT-SYN-0702"
+    },
+    {
+      "id": "EVT-SYN-0703",
+      "case": "RC-07",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0703",
+        "process_id": "PRC-SYN-0701",
+        "application_id": "APP-SYN-0701",
+        "type": "approval_granted",
+        "at": "2026-12-18T10:05:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "payload_sha256": "4795d8dd1111f8a4c4b9ab1b90cc8b70ebebac8f58190e89d39e8f48dc66968d",
+        "instruction_id": "INSTR-SYN-0002"
+      },
+      "entry_id": "RC-07:EVT-SYN-0703"
+    },
+    {
+      "id": "EVT-SYN-0704",
+      "case": "RC-07",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0704",
+        "process_id": "PRC-SYN-0701",
+        "application_id": "APP-SYN-0701",
+        "type": "send_executed",
+        "at": "2026-12-18T10:06:00-08:00",
+        "actor": "outreach_agent",
+        "evidence_source": "mail",
+        "evidence_ref": "MSG-SYN-0704",
+        "payload_sha256": "4795d8dd1111f8a4c4b9ab1b90cc8b70ebebac8f58190e89d39e8f48dc66968d",
+        "instruction_id": "INSTR-SYN-0002"
+      },
+      "entry_id": "RC-07:EVT-SYN-0704"
+    },
+    {
+      "id": "EVT-SYN-0801",
+      "case": "RC-08",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0801",
+        "process_id": "PRC-SYN-0801",
+        "application_id": "APP-SYN-0801",
+        "origin": "application",
+        "type": "process_created",
+        "at": "2026-12-04T09:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "employer": "Harbor Analytics",
+          "title": "Data Platform Engineer"
+        }
+      },
+      "entry_id": "RC-08:EVT-SYN-0801"
+    },
+    {
+      "id": "EVT-SYN-0802",
+      "case": "RC-08",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0802",
+        "process_id": "PRC-SYN-0801",
+        "application_id": "APP-SYN-0801",
+        "type": "approval_granted",
+        "at": "2026-12-15T09:00:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "payload_sha256": "5bb4974bca28adaf94293cd1165ead275e7b3f867cf442292b79c26c84e0ac6a",
+        "instruction_id": "INSTR-SYN-0008"
+      },
+      "entry_id": "RC-08:EVT-SYN-0802"
+    },
+    {
+      "id": "EVT-SYN-0803A",
+      "case": "RC-08",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0803A",
+        "process_id": "PRC-SYN-0801",
+        "application_id": "APP-SYN-0801",
+        "type": "capability_blocked",
+        "at": "2026-12-15T09:09:00-08:00",
+        "actor": "outreach_agent",
+        "evidence_source": "tracker",
+        "detail": {
+          "blocked_action": "send approved follow-up",
+          "missing_capability": "sent_thread_read",
+          "reason": "Recheck-before-send cannot verify thread state with mail down"
+        }
+      },
+      "entry_id": "RC-08:EVT-SYN-0803A"
+    },
+    {
+      "id": "EVT-SYN-0803B",
+      "case": "RC-08",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0803B",
+        "run_id": "RUN-SYN-0801",
+        "type": "capability_blocked",
+        "at": "2026-12-15T09:09:30-08:00",
+        "actor": "outreach_agent",
+        "evidence_source": "tracker",
+        "detail": {
+          "blocked_action": "mail sweep completeness claim",
+          "missing_capability": "mail",
+          "reason": "Mail adapter unavailable; completeness claim refused"
+        }
+      },
+      "entry_id": "RC-08:EVT-SYN-0803B"
+    },
+    {
+      "id": "EVT-SYN-0803",
+      "case": "RC-08",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0803",
+        "run_id": "RUN-SYN-0801",
+        "type": "run_incomplete",
+        "at": "2026-12-15T09:10:00-08:00",
+        "actor": "outreach_agent",
+        "evidence_source": "tracker",
+        "incomplete": true,
+        "detail": {
+          "missing_slices": [
+            "mail"
+          ],
+          "missing_capabilities": [
+            "sent_thread_read"
+          ],
+          "blocked_actions": [
+            "send approved follow-up",
+            "mail sweep completeness claim"
+          ],
+          "outcome": "blocked_missing_capability"
+        }
+      },
+      "entry_id": "RC-08:EVT-SYN-0803"
+    },
+    {
+      "id": "FIND-SYN-0901",
+      "case": "RC-09",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-0901",
+        "employer": "Cedarline Robotics",
+        "title": "Systems Engineer",
+        "source_url": "https://board.example.test/jobs/901",
+        "official_url": "https://careers.cedarline.example.test/jobs/REQ-SYN-901",
+        "url_fetched_at": "2026-12-01T09:00:00-08:00",
+        "req_id": "REQ-SYN-901",
+        "posted_at": "2026-11-28",
+        "location": "Denver, CO",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "unstated",
+        "source": "finder_lane_a",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-01T08:50:00-08:00",
+        "state": "unscored_hold",
+        "req_id_source": "official_posting"
+      },
+      "entry_id": "RC-09:FIND-SYN-0901"
+    },
+    {
+      "id": "EVT-SYN-0901",
+      "case": "RC-09",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0901",
+        "find_id": "FIND-SYN-0901",
+        "type": "capability_blocked",
+        "at": "2026-12-18T10:05:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "action": "promote_find",
+          "outcome": "blocked_missing_capability",
+          "missing_capability": "official_url_fetch",
+          "reason": "url_fetched_at is 17 days old (> fetch_freshness_days=7) and live fetch timed out"
+        }
+      },
+      "entry_id": "RC-09:EVT-SYN-0901"
+    },
+    {
+      "id": "EVT-SYN-0902",
+      "case": "RC-09",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-0902",
+        "run_id": "RUN-SYN-0901",
+        "type": "run_incomplete",
+        "at": "2026-12-18T10:06:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "incomplete": true,
+        "detail": {
+          "missing_slices": [
+            "official_url_fetch"
+          ],
+          "blocked_find_ids": [
+            "FIND-SYN-0901"
+          ],
+          "outcome": "blocked_missing_capability"
+        }
+      },
+      "entry_id": "RC-09:EVT-SYN-0902"
+    },
+    {
+      "id": "QUEUE-SYN-1001",
+      "case": "RC-10",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-1001",
+        "kind": "process_candidate",
+        "candidate_ref": "CAND-SYN-1001",
+        "subject_find_id": null,
+        "matched_process_id": null,
+        "matched_find_id": null,
+        "confidence": null,
+        "reason": "Calendar invite CAL-SYN-1001 shows live intro call with Meridian Cloud; no matching Application or Process",
+        "reasons": [
+          "calendar_only_stage_evidence",
+          "no_matching_application_or_process"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-15T11:00:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-10:QUEUE-SYN-1001#1"
+    },
+    {
+      "id": "QUEUE-SYN-1001",
+      "case": "RC-10",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1001",
+        "queue_id": "QUEUE-SYN-1001",
+        "type": "process_candidate_created",
+        "at": "2026-12-15T11:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "calendar",
+        "evidence_ref": "CAL-SYN-1001",
+        "detail": {
+          "candidate_ref": "CAND-SYN-1001",
+          "employer": "Meridian Cloud"
+        }
+      },
+      "entry_id": "RC-10:QUEUE-SYN-1001#2"
+    },
+    {
+      "id": "QUEUE-SYN-1001",
+      "case": "RC-10",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1002",
+        "queue_id": "QUEUE-SYN-1001",
+        "type": "queue_decision",
+        "at": "2026-12-15T11:30:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-1001",
+        "detail": {
+          "status": "confirmed",
+          "origin": "inbound",
+          "reason": "Confirmed real recruiter intro call"
+        }
+      },
+      "entry_id": "RC-10:QUEUE-SYN-1001#3"
+    },
+    {
+      "id": "EVT-SYN-1003",
+      "case": "RC-10",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1003",
+        "process_id": "PRC-SYN-1001",
+        "application_id": null,
+        "origin": "inbound",
+        "type": "process_created",
+        "at": "2026-12-15T11:30:05-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-1001",
+        "detail": {
+          "employer": "Meridian Cloud",
+          "title": "Platform Engineer"
+        }
+      },
+      "entry_id": "RC-10:EVT-SYN-1003"
+    },
+    {
+      "id": "EVT-SYN-1004",
+      "case": "RC-10",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1004",
+        "process_id": "PRC-SYN-1001",
+        "application_id": null,
+        "type": "stage_reached",
+        "at": "2026-12-15T14:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "calendar",
+        "evidence_ref": "CAL-SYN-1001",
+        "stage": "screen",
+        "stage_status": "booked",
+        "detail": {
+          "sublabel": "recruiter intro"
+        }
+      },
+      "entry_id": "RC-10:EVT-SYN-1004"
+    },
+    {
+      "id": "EVT-SYN-1005",
+      "case": "RC-10",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1005",
+        "process_id": "PRC-SYN-1001",
+        "application_id": null,
+        "type": "stage_outcome_confirmed",
+        "at": "2026-12-15T14:40:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "CAL-SYN-1001",
+        "stage": "screen",
+        "stage_status": "held",
+        "detail": {
+          "confirms_event_id": "EVT-SYN-1004"
+        }
+      },
+      "entry_id": "RC-10:EVT-SYN-1005"
+    },
+    {
+      "id": "QUEUE-SYN-1101",
+      "case": "RC-11",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-1101",
+        "kind": "dedupe_match",
+        "subject_find_id": "FIND-SYN-1101",
+        "candidate_ref": null,
+        "matched_process_id": "PRC-SYN-1101",
+        "matched_find_id": null,
+        "confidence": "medium",
+        "reason": "Fallback match on employer + title + location; req_id missing on Find",
+        "reasons": [
+          "req_id_missing",
+          "fallback_employer_title_location_match"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-01T09:00:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-11:QUEUE-SYN-1101"
+    },
+    {
+      "id": "EVT-SYN-1101",
+      "case": "RC-11",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1101",
+        "queue_id": "QUEUE-SYN-1101",
+        "type": "queue_decision",
+        "at": "2026-12-19T10:00:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-1101",
+        "detail": {
+          "status": "expired",
+          "reason": "Posting aged out; human retired entry explicitly"
+        }
+      },
+      "entry_id": "RC-11:EVT-SYN-1101"
+    },
+    {
+      "id": "QUEUE-SYN-1102",
+      "case": "RC-11",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-1102",
+        "kind": "hold_aging",
+        "subject_find_id": "FIND-SYN-1102",
+        "candidate_ref": null,
+        "matched_process_id": null,
+        "matched_find_id": null,
+        "confidence": null,
+        "reason": "Unresolved official URL aged 16 days (> hold_aging_days = 14); escalated for human retirement",
+        "reasons": [
+          "unresolved_official_url",
+          "hold_aging_exceeded"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-01T09:00:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-11:QUEUE-SYN-1102"
+    },
+    {
+      "id": "EVT-SYN-1102",
+      "case": "RC-11",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1102",
+        "queue_id": "QUEUE-SYN-1102",
+        "type": "queue_decision",
+        "at": "2026-12-19T10:05:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-1102",
+        "detail": {
+          "status": "expired",
+          "reason": "Unresolved URL aged past 14d; human retired hold_aging entry"
+        }
+      },
+      "entry_id": "RC-11:EVT-SYN-1102"
+    },
+    {
+      "id": "EVT-SYN-1103",
+      "case": "RC-11",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1103",
+        "find_id": "FIND-SYN-1102",
+        "type": "find_state_changed",
+        "at": "2026-12-19T10:05:05-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "evidence_ref": "EVT-SYN-1102",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "stale_or_closed",
+          "reason": "hold_aging_retired"
+        }
+      },
+      "entry_id": "RC-11:EVT-SYN-1103"
+    },
+    {
+      "id": "FIND-SYN-1201",
+      "case": "RC-12",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1201",
+        "employer": "Cobalt Grid Systems",
+        "title": "Backend Engineer",
+        "source_url": "https://boards.example.test/cobalt?gh_jid=884210",
+        "official_url": "https://careers.cobaltgrid.example.test/jobs/884210",
+        "url_fetched_at": "2026-12-18T08:00:00-08:00",
+        "req_id": "884210",
+        "posted_at": "2026-12-15",
+        "location": "Seattle, WA",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_eligible",
+        "source": "finder_lane_a",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-18T07:55:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "no_candidate_found",
+          "fingerprint_basis": "official_req_id"
+        },
+        "req_id_source": "official_posting"
+      },
+      "entry_id": "RC-12:FIND-SYN-1201"
+    },
+    {
+      "id": "FIND-SYN-1202",
+      "case": "RC-12",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1202",
+        "employer": "Cobalt Grid Systems, Inc.",
+        "title": "Software Engineer - Backend",
+        "source_url": "https://aggregator.example.test/listing/cobalt-884210",
+        "official_url": "https://careers.cobaltgrid.example.test/jobs/884210",
+        "url_fetched_at": "2026-12-18T08:10:00-08:00",
+        "req_id": "884210",
+        "posted_at": "2026-12-15",
+        "location": "Seattle, WA",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_eligible",
+        "source": "finder_lane_b",
+        "found_by": "finder_lane_b",
+        "found_at": "2026-12-18T08:05:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "duplicate_candidate",
+          "confidence": "high",
+          "fingerprint_basis": "official_req_id",
+          "reasons": [
+            "exact_normalized_employer_and_official_req_id_match_staging_find"
+          ],
+          "matched_process_id": null,
+          "matched_find_id": "FIND-SYN-1201",
+          "queue_id": "QUEUE-SYN-1201",
+          "candidates": [
+            {
+              "confidence": "high",
+              "fingerprint_basis": "official_req_id",
+              "reasons": [
+                "exact_normalized_employer_and_official_req_id_match_staging_find"
+              ],
+              "matched_find_id": "FIND-SYN-1201",
+              "queue_id": "QUEUE-SYN-1201"
+            }
+          ]
+        },
+        "req_id_source": "official_posting"
+      },
+      "entry_id": "RC-12:FIND-SYN-1202"
+    },
+    {
+      "id": "QUEUE-SYN-1201",
+      "case": "RC-12",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-1201",
+        "kind": "dedupe_match",
+        "subject_find_id": "FIND-SYN-1202",
+        "candidate_ref": null,
+        "matched_process_id": null,
+        "matched_find_id": "FIND-SYN-1201",
+        "confidence": "high",
+        "reason": "Exact normalized employer + official req_id (884210) match against staging Find FIND-SYN-1201",
+        "reasons": [
+          "exact_official_req_id_match",
+          "find_vs_find_staging_match"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-18T08:11:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-12:QUEUE-SYN-1201"
+    },
+    {
+      "id": "EVT-SYN-1201",
+      "case": "RC-12",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1201",
+        "find_id": "FIND-SYN-1201",
+        "type": "find_state_changed",
+        "at": "2026-12-18T08:20:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "queued",
+          "promoted_process_id": "PRC-SYN-1201"
+        }
+      },
+      "entry_id": "RC-12:EVT-SYN-1201"
+    },
+    {
+      "id": "EVT-SYN-1201B",
+      "case": "RC-12",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1201B",
+        "find_id": "FIND-SYN-1202",
+        "type": "find_state_changed",
+        "at": "2026-12-18T08:20:02-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "evidence_ref": "EVT-SYN-1201",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "unscored_hold",
+          "repointed_from_find_id": "FIND-SYN-1201",
+          "repointed_to_process_id": "PRC-SYN-1201"
+        }
+      },
+      "entry_id": "RC-12:EVT-SYN-1201B"
+    },
+    {
+      "id": "EVT-SYN-1202",
+      "case": "RC-12",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1202",
+        "queue_id": "QUEUE-SYN-1201",
+        "type": "duplicate_confirmed",
+        "at": "2026-12-18T09:00:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report",
+        "evidence_ref": "QUEUE-SYN-1201",
+        "detail": {
+          "subject_find_id": "FIND-SYN-1202",
+          "matched_process_id": "PRC-SYN-1201"
+        }
+      },
+      "entry_id": "RC-12:EVT-SYN-1202"
+    },
+    {
+      "id": "EVT-SYN-1203",
+      "case": "RC-12",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1203",
+        "find_id": "FIND-SYN-1202",
+        "type": "find_state_changed",
+        "at": "2026-12-18T09:00:05-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "duplicate",
+          "reason": "duplicate_confirmed"
+        }
+      },
+      "entry_id": "RC-12:EVT-SYN-1203"
+    },
+    {
+      "id": "FIND-SYN-1301",
+      "case": "RC-13",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1301",
+        "employer": "Solstice Data Corp",
+        "title": "Applied AI Engineer",
+        "source_url": "https://careers.solsticedata.example.test/jobs/R-5510",
+        "official_url": "https://careers.solsticedata.example.test/jobs/R-5510",
+        "url_fetched_at": "2026-12-18T09:00:00-08:00",
+        "req_id": "R-5510",
+        "posted_at": "2026-12-16",
+        "location": "New York, NY",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_eligible",
+        "source": "official_careers_page",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-18T08:55:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "duplicate_candidate",
+          "confidence": "medium",
+          "fingerprint_basis": "official_req_id",
+          "reasons": [
+            "non_exact_req_id_near_match_R-5510_vs_R-5511"
+          ],
+          "matched_process_id": "PRC-SYN-1300",
+          "matched_find_id": null,
+          "queue_id": "QUEUE-SYN-1301",
+          "candidates": [
+            {
+              "confidence": "medium",
+              "fingerprint_basis": "official_req_id",
+              "reasons": [
+                "non_exact_req_id_near_match_R-5510_vs_R-5511"
+              ],
+              "matched_process_id": "PRC-SYN-1300",
+              "queue_id": "QUEUE-SYN-1301"
+            }
+          ]
+        },
+        "req_id_source": "official_posting"
+      },
+      "entry_id": "RC-13:FIND-SYN-1301"
+    },
+    {
+      "id": "CHECKLIST-SYN-1301",
+      "case": "RC-13",
+      "schema": "checklist",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1301",
+        "items": [
+          {
+            "must_have": "2+ years of experience",
+            "state": "met",
+            "basis": "config experience.total_months = 36"
+          },
+          {
+            "must_have": "Python",
+            "state": "met",
+            "basis": "verified claims inventory"
+          }
+        ],
+        "verdict": "evidence_met",
+        "hard_block_reason": null
+      },
+      "entry_id": "RC-13:CHECKLIST-SYN-1301"
+    },
+    {
+      "id": "QUEUE-SYN-1301",
+      "case": "RC-13",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-1301",
+        "kind": "dedupe_match",
+        "subject_find_id": "FIND-SYN-1301",
+        "candidate_ref": null,
+        "matched_process_id": "PRC-SYN-1300",
+        "matched_find_id": null,
+        "confidence": "medium",
+        "reason": "Near-match req_id R-5510 vs active PRC-SYN-1300 (R-5511)",
+        "reasons": [
+          "non_exact_req_id_near_match"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-18T09:01:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-13:QUEUE-SYN-1301"
+    },
+    {
+      "id": "EVT-SYN-1301",
+      "case": "RC-13",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1301",
+        "find_id": "FIND-SYN-1301",
+        "type": "dedupe_match_cleared",
+        "at": "2026-12-18T10:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "portal",
+        "evidence_ref": "https://careers.solsticedata.example.test/jobs/R-5510",
+        "detail": {
+          "queue_id": "QUEUE-SYN-1301",
+          "reason": "Distinct teams and req IDs confirmed on official portal"
+        }
+      },
+      "entry_id": "RC-13:EVT-SYN-1301"
+    },
+    {
+      "id": "EVT-SYN-1302",
+      "case": "RC-13",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1302",
+        "queue_id": "QUEUE-SYN-1301",
+        "type": "queue_decision",
+        "at": "2026-12-18T10:00:01-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "portal",
+        "evidence_ref": "QUEUE-SYN-1301",
+        "detail": {
+          "status": "cleared",
+          "reason": "Distinct req ID R-5510 vs R-5511"
+        }
+      },
+      "entry_id": "RC-13:EVT-SYN-1302"
+    },
+    {
+      "id": "EVT-SYN-1303",
+      "case": "RC-13",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1303",
+        "find_id": "FIND-SYN-1301",
+        "type": "find_state_changed",
+        "at": "2026-12-18T10:00:05-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "queued"
+        }
+      },
+      "entry_id": "RC-13:EVT-SYN-1303"
+    },
+    {
+      "id": "APP-SYN-1400",
+      "case": "RC-14",
+      "schema": "application",
+      "expected": "pass",
+      "record": {
+        "application_id": "APP-SYN-1400",
+        "process_id": "PRC-SYN-1400",
+        "employer": "Alderwood Compute",
+        "title": "Software Engineer",
+        "req_id": "REQ-SYN-4001",
+        "official_url": "https://careers.alderwood.example.test/jobs/REQ-SYN-4001",
+        "submitted_at": "2026-08-01T10:00:00-08:00",
+        "account_label": "primary-portal"
+      },
+      "entry_id": "RC-14:APP-SYN-1400"
+    },
+    {
+      "id": "EVT-SYN-1400",
+      "case": "RC-14",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1400",
+        "process_id": "PRC-SYN-1400",
+        "application_id": "APP-SYN-1400",
+        "type": "rejection",
+        "at": "2026-08-20T15:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "mail",
+        "evidence_ref": "MAIL-SYN-1400"
+      },
+      "entry_id": "RC-14:EVT-SYN-1400"
+    },
+    {
+      "id": "FIND-SYN-1401",
+      "case": "RC-14",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1401",
+        "employer": "Alderwood Compute",
+        "title": "Software Engineer",
+        "source_url": "https://careers.alderwood.example.test/jobs/REQ-SYN-4001",
+        "official_url": "https://careers.alderwood.example.test/jobs/REQ-SYN-4001",
+        "url_fetched_at": "2026-12-18T09:00:00-08:00",
+        "req_id": "REQ-SYN-4001",
+        "posted_at": "2026-12-17",
+        "location": "Remote (US)",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "unstated",
+        "source": "official_careers_page",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-18T08:55:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "duplicate_candidate",
+          "confidence": "high",
+          "fingerprint_basis": "official_req_id",
+          "reasons": [
+            "reposted_req"
+          ],
+          "matched_process_id": "PRC-SYN-1400",
+          "matched_find_id": null,
+          "queue_id": "QUEUE-SYN-1401",
+          "candidates": [
+            {
+              "confidence": "high",
+              "fingerprint_basis": "official_req_id",
+              "reasons": [
+                "reposted_req"
+              ],
+              "matched_process_id": "PRC-SYN-1400",
+              "queue_id": "QUEUE-SYN-1401"
+            }
+          ]
+        },
+        "req_id_source": "official_posting"
+      },
+      "entry_id": "RC-14:FIND-SYN-1401"
+    },
+    {
+      "id": "QUEUE-SYN-1401",
+      "case": "RC-14",
+      "schema": "confirmation-queue-entry",
+      "expected": "pass",
+      "record": {
+        "queue_id": "QUEUE-SYN-1401",
+        "kind": "reposted_req",
+        "subject_find_id": "FIND-SYN-1401",
+        "candidate_ref": null,
+        "matched_process_id": "PRC-SYN-1400",
+        "matched_find_id": null,
+        "confidence": "high",
+        "reason": "reposted_req: exact req_id match against closed Process PRC-SYN-1400 with no active cap-ledger cooldown",
+        "reasons": [
+          "reposted_req"
+        ],
+        "status": "open",
+        "decided_by": null,
+        "decided_at": null,
+        "decision_reason": null,
+        "created_at": "2026-12-18T09:01:00-08:00",
+        "created_by": "tracker_writer"
+      },
+      "entry_id": "RC-14:QUEUE-SYN-1401"
+    },
+    {
+      "id": "CAP-SYN-1401",
+      "case": "RC-14",
+      "schema": "cap-ledger-entry",
+      "expected": "pass",
+      "record": {
+        "employer": "Alderwood Compute",
+        "scope": "requisition",
+        "req_id": "REQ-SYN-4001",
+        "kind": "cooldown",
+        "limit": null,
+        "window_days": null,
+        "cooldown_until": "2027-02-20",
+        "source": "portal_rejection_notice:MAIL-SYN-1400",
+        "recorded_at": "2026-08-20T15:05:00-08:00"
+      },
+      "entry_id": "RC-14:CAP-SYN-1401"
+    },
+    {
+      "id": "CHECKLIST-SYN-1401",
+      "case": "RC-14",
+      "schema": "checklist",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1401",
+        "items": [
+          {
+            "must_have": "2+ years of experience",
+            "state": "met",
+            "basis": "config experience.total_months = 36"
+          }
+        ],
+        "verdict": "cap_blocked",
+        "hard_block_reason": "cap_or_cooldown_active"
+      },
+      "entry_id": "RC-14:CHECKLIST-SYN-1401"
+    },
+    {
+      "id": "FIND-SYN-1501",
+      "case": "RC-15",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1501",
+        "employer": "Redwood Signal Health",
+        "title": "Backend Engineer",
+        "source_url": "https://careers.redwoodsignal.example.test/jobs/REQ-SYN-5501",
+        "official_url": "https://careers.redwoodsignal.example.test/jobs/REQ-SYN-5501",
+        "url_fetched_at": "2026-12-18T09:00:00-08:00",
+        "req_id": "REQ-SYN-5501",
+        "posted_at": "2026-12-17",
+        "location": "Austin, TX",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_ineligible",
+        "source": "official_careers_page",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-18T08:50:00-08:00",
+        "state": "queued",
+        "dedupe": {
+          "result": "no_candidate_found",
+          "fingerprint_basis": "official_req_id"
+        },
+        "flags": [
+          {
+            "type": "sponsorship_text",
+            "reason": "Posting states no visa sponsorship now or in the future; routed to human review (D2)"
+          }
+        ],
+        "req_id_source": "official_posting"
+      },
+      "entry_id": "RC-15:FIND-SYN-1501"
+    },
+    {
+      "id": "CHECKLIST-SYN-1501",
+      "case": "RC-15",
+      "schema": "checklist",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1501",
+        "items": [
+          {
+            "must_have": "2+ years of experience",
+            "state": "met",
+            "basis": "config experience.total_months = 36"
+          },
+          {
+            "must_have": "Python",
+            "state": "met",
+            "basis": "verified claims inventory"
+          }
+        ],
+        "verdict": "evidence_met",
+        "hard_block_reason": null
+      },
+      "entry_id": "RC-15:CHECKLIST-SYN-1501"
+    },
+    {
+      "id": "EVT-SYN-1501",
+      "case": "RC-15",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1501",
+        "find_id": "FIND-SYN-1501",
+        "type": "find_state_changed",
+        "at": "2026-12-18T09:02:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "queued",
+          "flags": [
+            "sponsorship_text"
+          ]
+        }
+      },
+      "entry_id": "RC-15:EVT-SYN-1501"
+    },
+    {
+      "id": "CFG-NEG-SPONSORSHIP-BLOCK",
+      "case": "RC-15",
+      "schema": "harness-config",
+      "expected": "fail",
+      "record": {
+        "version": "0.1.3",
+        "human_role": "human",
+        "tracker_writer": "tracker_writer",
+        "authorization": {
+          "authorized_now": true,
+          "sponsorship_needed_future": true,
+          "hard_restrictions": [],
+          "confirmed": true
+        },
+        "experience": {
+          "total_months": 36
+        },
+        "gate": {
+          "title_wording_is_gate": false,
+          "years_rule": "stated_years_within_experience",
+          "skills_source": "verified_claims_inventory",
+          "hard_blocks": [
+            "eligibility_untruthful",
+            "cap_or_cooldown_active",
+            "duplicate_confirmed",
+            "employer_excluded"
+          ],
+          "block_flag_choices": {
+            "sponsorship_text": "block"
+          }
+        },
+        "fit": {
+          "checklist_required": true,
+          "verdict_labels": [
+            "evidence_met",
+            "evidence_unmet",
+            "unknown",
+            "cap_blocked"
+          ],
+          "numeric_verdict_labels": "prohibited"
+        },
+        "sponsorship": {
+          "on_stated_ineligible": "flag_and_human_review",
+          "unknown_state": "unstated"
+        },
+        "pay": {
+          "floor": null,
+          "floor_semantics": null,
+          "below_floor_handling": "flag_with_reason"
+        },
+        "approval_posture": {
+          "draft": "agent_acts",
+          "submit": "stage_for_approval",
+          "send": "stage_for_approval",
+          "reach_out": "stage_for_approval"
+        },
+        "operations": {
+          "retry_cap": 3,
+          "hold_aging_days": 14,
+          "posting_window_days": 90,
+          "fetch_freshness_days": 7
+        },
+        "metrics": {
+          "screen_definition": "first_live_human_stage",
+          "screen_excludes": [
+            "oa_only",
+            "booked_not_held",
+            "ai_led_interview",
+            "one_way_video"
+          ],
+          "rate_requires": [
+            "cohort",
+            "definition",
+            "outcome_column",
+            "snapshot_date"
+          ],
+          "small_n_method": "clopper_pearson_95"
+        },
+        "algorithms": {
+          "rate_suppression": {
+            "version": 1,
+            "min_support_n": 30,
+            "completeness_floor": 0.9
+          }
+        },
+        "history": {
+          "cap_ledger_ref": "fixtures/cap_ledger_syn.jsonl"
+        },
+        "adapters": {
+          "mail_primary": {
+            "enforces_approval_gate": true,
+            "mode": "full",
+            "conformance_test_passed_at": "2026-11-20T09:00:00-08:00"
+          }
+        }
+      },
+      "failure_keywords": [
+        "block_flag_choices",
+        "sponsorship_text"
+      ],
+      "entry_id": "RC-15:CFG-NEG-SPONSORSHIP-BLOCK"
+    },
+    {
+      "id": "CAP-SYN-1601",
+      "case": "RC-16",
+      "schema": "cap-ledger-entry",
+      "expected": "pass",
+      "record": {
+        "employer": "Granite Peak Cloud",
+        "scope": "employer",
+        "req_id": null,
+        "kind": "max_applications",
+        "limit": 2,
+        "window_days": 90,
+        "cooldown_until": null,
+        "source": "employer_careers_faq:https://careers.granitepeak.example.test/faq",
+        "recorded_at": "2026-11-01T10:00:00-08:00"
+      },
+      "entry_id": "RC-16:CAP-SYN-1601"
+    },
+    {
+      "id": "CHECKLIST-SYN-1601",
+      "case": "RC-16",
+      "schema": "checklist",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-1601",
+        "items": [
+          {
+            "must_have": "2+ years of experience",
+            "state": "met",
+            "basis": "config experience.total_months = 36"
+          }
+        ],
+        "verdict": "cap_blocked",
+        "hard_block_reason": "cap_or_cooldown_active"
+      },
+      "entry_id": "RC-16:CHECKLIST-SYN-1601"
+    },
+    {
+      "id": "EVT-SYN-1601",
+      "case": "RC-16",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-1601",
+        "find_id": "FIND-SYN-1601",
+        "type": "find_state_changed",
+        "at": "2026-12-18T11:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "cap_blocked",
+          "reason": "cap_or_cooldown_active"
+        }
+      },
+      "entry_id": "RC-16:EVT-SYN-1601"
+    },
+    {
+      "id": "INSTR-SYN-1601",
+      "case": "RC-16",
+      "schema": "instruction",
+      "expected": "pass",
+      "record": {
+        "instruction_id": "INSTR-SYN-1601",
+        "issued_by": "human",
+        "issued_at": "2026-12-18T11:10:00-08:00",
+        "scope": "PRC-SYN-1602",
+        "status": "active"
+      },
+      "entry_id": "RC-16:INSTR-SYN-1601"
+    },
+    {
+      "id": "DRAFT-SYN-1601",
+      "case": "RC-16",
+      "schema": "draft",
+      "expected": "pass",
+      "record": {
+        "draft_id": "DRAFT-SYN-1601",
+        "kind": "followup",
+        "body": "Hi Sam, following up on my application for Platform Engineer at Granite Peak Cloud.",
+        "payload_sha256": "49ee780264ec526923f1862e5479e12dbf0e6441f64b31774455ef8258d12443",
+        "instruction_id": "INSTR-SYN-1601",
+        "status": "presented",
+        "created_at": "2026-12-18T11:11:00-08:00",
+        "created_by": "outreach_agent"
+      },
+      "entry_id": "RC-16:DRAFT-SYN-1601"
+    },
+    {
+      "id": "CHECKLIST-NEG-V012-02",
+      "case": "RC-16",
+      "schema": "checklist",
+      "expected": "fail",
+      "record": {
+        "find_id": "FIND-SYN-1601",
+        "items": [
+          {
+            "must_have": "2+ years of experience",
+            "state": "unmet",
+            "basis": "synthetic negative test"
+          }
+        ],
+        "verdict": "evidence_unmet",
+        "hard_block_reason": "cap_or_cooldown_active"
+      },
+      "failure_keywords": [
+        "hard_block_reason"
+      ],
+      "entry_id": "RC-16:CHECKLIST-NEG-V012-02"
+    },
+    {
+      "id": "EVT-NEG-1701-NULL-PROCESS",
+      "case": "RC-17",
+      "schema": "event",
+      "expected": "fail",
+      "record": {
+        "event_id": "EVT-NEG-1701",
+        "process_id": null,
+        "type": "note",
+        "at": "2026-12-20T09:00:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "note": "subjectless event with process_id null"
+        }
+      },
+      "failure_keywords": [
+        "oneOf"
+      ],
+      "entry_id": "RC-17:EVT-NEG-1701-NULL-PROCESS"
+    },
+    {
+      "id": "EVT-NEG-1702-ALL-NULL-SUBJECTS",
+      "case": "RC-17",
+      "schema": "event",
+      "expected": "fail",
+      "record": {
+        "event_id": "EVT-NEG-1702",
+        "process_id": null,
+        "find_id": null,
+        "queue_id": null,
+        "run_id": null,
+        "type": "note",
+        "at": "2026-12-20T09:01:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "note": "all four subject keys explicitly null"
+        }
+      },
+      "failure_keywords": [
+        "oneOf"
+      ],
+      "entry_id": "RC-17:EVT-NEG-1702-ALL-NULL-SUBJECTS"
+    },
+    {
+      "id": "EVT-NEG-1703-TWO-SUBJECTS",
+      "case": "RC-17",
+      "schema": "event",
+      "expected": "fail",
+      "record": {
+        "event_id": "EVT-NEG-1703",
+        "process_id": "PRC-SYN-1701",
+        "find_id": "FIND-SYN-1701",
+        "type": "note",
+        "at": "2026-12-20T09:02:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "note": "two non-null subjects simultaneously"
+        }
+      },
+      "failure_keywords": [
+        "oneOf"
+      ],
+      "entry_id": "RC-17:EVT-NEG-1703-TWO-SUBJECTS"
+    },
+    {
+      "id": "EVT-POS-1801-FIND-EXPLICIT-NULLS",
+      "case": "RC-18",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-POS-1801",
+        "find_id": "FIND-SYN-1801",
+        "process_id": null,
+        "queue_id": null,
+        "run_id": null,
+        "type": "find_appended",
+        "at": "2026-12-20T09:10:00-08:00",
+        "actor": "finder_lane_a",
+        "evidence_source": "portal",
+        "evidence_ref": "https://careers.pinecrest.example.test/jobs/R-1801"
+      },
+      "entry_id": "RC-18:EVT-POS-1801-FIND-EXPLICIT-NULLS"
+    },
+    {
+      "id": "CFG-NEG-1901-LOCATION-BLOCK",
+      "case": "RC-19",
+      "schema": "harness-config",
+      "expected": "fail",
+      "record": {
+        "version": "0.1.3",
+        "human_role": "human",
+        "tracker_writer": "tracker_writer",
+        "authorization": {
+          "authorized_now": true,
+          "sponsorship_needed_future": true,
+          "hard_restrictions": [],
+          "confirmed": true
+        },
+        "experience": {
+          "total_months": 36
+        },
+        "gate": {
+          "title_wording_is_gate": false,
+          "years_rule": "stated_years_within_experience",
+          "skills_source": "verified_claims_inventory",
+          "hard_blocks": [
+            "eligibility_untruthful",
+            "cap_or_cooldown_active",
+            "duplicate_confirmed",
+            "employer_excluded"
+          ],
+          "block_flag_choices": {
+            "sponsorship_text": "flag",
+            "specialist_must_have_unevidenced": "flag",
+            "location_mismatch": "block",
+            "pay_band_unstated": "flag",
+            "pay_below_floor": "flag",
+            "secondary_mismatch": "flag"
+          }
+        },
+        "fit": {
+          "checklist_required": true,
+          "verdict_labels": [
+            "evidence_met",
+            "evidence_unmet",
+            "unknown",
+            "cap_blocked"
+          ],
+          "numeric_verdict_labels": "prohibited"
+        },
+        "sponsorship": {
+          "on_stated_ineligible": "flag_and_human_review",
+          "unknown_state": "unstated"
+        },
+        "pay": {
+          "floor": null,
+          "floor_semantics": null,
+          "below_floor_handling": "flag_with_reason"
+        },
+        "approval_posture": {
+          "draft": "agent_acts",
+          "submit": "stage_for_approval",
+          "send": "stage_for_approval",
+          "reach_out": "stage_for_approval"
+        },
+        "operations": {
+          "retry_cap": 3,
+          "hold_aging_days": 14,
+          "posting_window_days": 90,
+          "fetch_freshness_days": 7
+        },
+        "metrics": {
+          "screen_definition": "first_live_human_stage",
+          "screen_excludes": [
+            "oa_only",
+            "booked_not_held",
+            "ai_led_interview",
+            "one_way_video"
+          ],
+          "rate_requires": [
+            "cohort",
+            "definition",
+            "outcome_column",
+            "snapshot_date"
+          ],
+          "small_n_method": "clopper_pearson_95"
+        },
+        "algorithms": {
+          "rate_suppression": {
+            "version": 1,
+            "min_support_n": 30,
+            "completeness_floor": 0.9
+          }
+        },
+        "history": {
+          "cap_ledger_ref": "fixtures/cap_ledger_syn.jsonl"
+        },
+        "adapters": {
+          "mail_primary": {
+            "enforces_approval_gate": true,
+            "mode": "full",
+            "conformance_test_passed_at": "2026-11-20T09:00:00-08:00"
+          }
+        }
+      },
+      "failure_keywords": [
+        "block_flag_choices",
+        "location_mismatch"
+      ],
+      "entry_id": "RC-19:CFG-NEG-1901-LOCATION-BLOCK"
+    },
+    {
+      "id": "CFG-NEG-1902-PAY-BELOW-FLOOR-BLOCK",
+      "case": "RC-19",
+      "schema": "harness-config",
+      "expected": "fail",
+      "record": {
+        "version": "0.1.3",
+        "human_role": "human",
+        "tracker_writer": "tracker_writer",
+        "authorization": {
+          "authorized_now": true,
+          "sponsorship_needed_future": true,
+          "hard_restrictions": [],
+          "confirmed": true
+        },
+        "experience": {
+          "total_months": 36
+        },
+        "gate": {
+          "title_wording_is_gate": false,
+          "years_rule": "stated_years_within_experience",
+          "skills_source": "verified_claims_inventory",
+          "hard_blocks": [
+            "eligibility_untruthful",
+            "cap_or_cooldown_active",
+            "duplicate_confirmed",
+            "employer_excluded"
+          ],
+          "block_flag_choices": {
+            "sponsorship_text": "flag",
+            "specialist_must_have_unevidenced": "flag",
+            "location_mismatch": "flag",
+            "pay_band_unstated": "flag",
+            "pay_below_floor": "block",
+            "secondary_mismatch": "flag"
+          }
+        },
+        "fit": {
+          "checklist_required": true,
+          "verdict_labels": [
+            "evidence_met",
+            "evidence_unmet",
+            "unknown",
+            "cap_blocked"
+          ],
+          "numeric_verdict_labels": "prohibited"
+        },
+        "sponsorship": {
+          "on_stated_ineligible": "flag_and_human_review",
+          "unknown_state": "unstated"
+        },
+        "pay": {
+          "floor": null,
+          "floor_semantics": null,
+          "below_floor_handling": "flag_with_reason"
+        },
+        "approval_posture": {
+          "draft": "agent_acts",
+          "submit": "stage_for_approval",
+          "send": "stage_for_approval",
+          "reach_out": "stage_for_approval"
+        },
+        "operations": {
+          "retry_cap": 3,
+          "hold_aging_days": 14,
+          "posting_window_days": 90,
+          "fetch_freshness_days": 7
+        },
+        "metrics": {
+          "screen_definition": "first_live_human_stage",
+          "screen_excludes": [
+            "oa_only",
+            "booked_not_held",
+            "ai_led_interview",
+            "one_way_video"
+          ],
+          "rate_requires": [
+            "cohort",
+            "definition",
+            "outcome_column",
+            "snapshot_date"
+          ],
+          "small_n_method": "clopper_pearson_95"
+        },
+        "algorithms": {
+          "rate_suppression": {
+            "version": 1,
+            "min_support_n": 30,
+            "completeness_floor": 0.9
+          }
+        },
+        "history": {
+          "cap_ledger_ref": "fixtures/cap_ledger_syn.jsonl"
+        },
+        "adapters": {
+          "mail_primary": {
+            "enforces_approval_gate": true,
+            "mode": "full",
+            "conformance_test_passed_at": "2026-11-20T09:00:00-08:00"
+          }
+        }
+      },
+      "failure_keywords": [
+        "block_flag_choices",
+        "pay_below_floor"
+      ],
+      "entry_id": "RC-19:CFG-NEG-1902-PAY-BELOW-FLOOR-BLOCK"
+    },
+    {
+      "id": "CFG-NEG-1903-SECONDARY-BLOCK",
+      "case": "RC-19",
+      "schema": "harness-config",
+      "expected": "fail",
+      "record": {
+        "version": "0.1.3",
+        "human_role": "human",
+        "tracker_writer": "tracker_writer",
+        "authorization": {
+          "authorized_now": true,
+          "sponsorship_needed_future": true,
+          "hard_restrictions": [],
+          "confirmed": true
+        },
+        "experience": {
+          "total_months": 36
+        },
+        "gate": {
+          "title_wording_is_gate": false,
+          "years_rule": "stated_years_within_experience",
+          "skills_source": "verified_claims_inventory",
+          "hard_blocks": [
+            "eligibility_untruthful",
+            "cap_or_cooldown_active",
+            "duplicate_confirmed",
+            "employer_excluded"
+          ],
+          "block_flag_choices": {
+            "sponsorship_text": "flag",
+            "specialist_must_have_unevidenced": "flag",
+            "location_mismatch": "flag",
+            "pay_band_unstated": "flag",
+            "pay_below_floor": "flag",
+            "secondary_mismatch": "block"
+          }
+        },
+        "fit": {
+          "checklist_required": true,
+          "verdict_labels": [
+            "evidence_met",
+            "evidence_unmet",
+            "unknown",
+            "cap_blocked"
+          ],
+          "numeric_verdict_labels": "prohibited"
+        },
+        "sponsorship": {
+          "on_stated_ineligible": "flag_and_human_review",
+          "unknown_state": "unstated"
+        },
+        "pay": {
+          "floor": null,
+          "floor_semantics": null,
+          "below_floor_handling": "flag_with_reason"
+        },
+        "approval_posture": {
+          "draft": "agent_acts",
+          "submit": "stage_for_approval",
+          "send": "stage_for_approval",
+          "reach_out": "stage_for_approval"
+        },
+        "operations": {
+          "retry_cap": 3,
+          "hold_aging_days": 14,
+          "posting_window_days": 90,
+          "fetch_freshness_days": 7
+        },
+        "metrics": {
+          "screen_definition": "first_live_human_stage",
+          "screen_excludes": [
+            "oa_only",
+            "booked_not_held",
+            "ai_led_interview",
+            "one_way_video"
+          ],
+          "rate_requires": [
+            "cohort",
+            "definition",
+            "outcome_column",
+            "snapshot_date"
+          ],
+          "small_n_method": "clopper_pearson_95"
+        },
+        "algorithms": {
+          "rate_suppression": {
+            "version": 1,
+            "min_support_n": 30,
+            "completeness_floor": 0.9
+          }
+        },
+        "history": {
+          "cap_ledger_ref": "fixtures/cap_ledger_syn.jsonl"
+        },
+        "adapters": {
+          "mail_primary": {
+            "enforces_approval_gate": true,
+            "mode": "full",
+            "conformance_test_passed_at": "2026-11-20T09:00:00-08:00"
+          }
+        }
+      },
+      "failure_keywords": [
+        "block_flag_choices",
+        "secondary_mismatch"
+      ],
+      "entry_id": "RC-19:CFG-NEG-1903-SECONDARY-BLOCK"
+    },
+    {
+      "id": "FIND-SYN-2001",
+      "case": "RC-20",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-2001",
+        "employer": "Silverpine Labs",
+        "title": "Applied AI Engineer",
+        "source_url": "https://boards.example.test/silverpine/jobs/2001?utm_source=digest#apply",
+        "official_url": "https://careers.silverpine.example.test/jobs/R-2001",
+        "url_fetched_at": "2026-12-20T09:25:00-08:00",
+        "req_id": "R-2001",
+        "req_id_source": "official_posting",
+        "posted_at": "2026-12-19",
+        "location": "New York, NY",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "unstated",
+        "source": "finder_lane_a",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-20T09:20:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "no_candidate_found",
+          "fingerprint_basis": "official_req_id"
+        }
+      },
+      "entry_id": "RC-20:FIND-SYN-2001"
+    },
+    {
+      "id": "EVT-SYN-2001",
+      "case": "RC-20",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2001",
+        "find_id": "FIND-SYN-2001",
+        "process_id": null,
+        "queue_id": null,
+        "run_id": null,
+        "type": "find_appended",
+        "at": "2026-12-20T09:20:00-08:00",
+        "actor": "finder_lane_a",
+        "evidence_source": "portal",
+        "evidence_ref": "https://boards.example.test/silverpine/jobs/2001",
+        "detail": {
+          "idempotency_key_kind": "provisional",
+          "provisional_key": "silverpine labs|applied ai engineer|new york, ny|2026-12-19|R-2001",
+          "normalized_source_url": "https://boards.example.test/silverpine/jobs/2001",
+          "repeat_delivery": false
+        }
+      },
+      "entry_id": "RC-20:EVT-SYN-2001"
+    },
+    {
+      "id": "EVT-SYN-2002",
+      "case": "RC-20",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2002",
+        "find_id": "FIND-SYN-2001",
+        "process_id": null,
+        "queue_id": null,
+        "run_id": null,
+        "type": "find_appended",
+        "at": "2026-12-20T09:22:00-08:00",
+        "actor": "finder_lane_b",
+        "evidence_source": "portal",
+        "evidence_ref": "https://aggregator.example.test/listings/silverpine-2001",
+        "detail": {
+          "idempotency_key_kind": "provisional",
+          "provisional_key": "silverpine labs|applied ai engineer|new york, ny|2026-12-19|R-2001",
+          "merged_into_find_id": "FIND-SYN-2001",
+          "repeat_delivery": true,
+          "appended_provenance": {
+            "source": "aggregator_feed",
+            "found_by": "finder_lane_b"
+          }
+        }
+      },
+      "entry_id": "RC-20:EVT-SYN-2002"
+    },
+    {
+      "id": "EVT-SYN-2003",
+      "case": "RC-20",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2003",
+        "find_id": "FIND-SYN-2001",
+        "process_id": null,
+        "queue_id": null,
+        "run_id": null,
+        "type": "find_appended",
+        "at": "2026-12-20T09:25:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "portal",
+        "evidence_ref": "https://careers.silverpine.example.test/jobs/R-2001",
+        "detail": {
+          "idempotency_key_kind": "canonical",
+          "upgraded_from_provisional_key": "silverpine labs|applied ai engineer|new york, ny|2026-12-19|R-2001",
+          "canonical_key": "https://careers.silverpine.example.test/jobs/R-2001|silverpine labs|R-2001"
+        }
+      },
+      "entry_id": "RC-20:EVT-SYN-2003"
+    },
+    {
+      "id": "FIND-SYN-2101",
+      "case": "RC-21",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-2101",
+        "employer": "Alder Cloud Systems",
+        "title": "ML Infrastructure Engineer",
+        "source_url": "https://aggregator.example.test/listings/alder-ml-infra",
+        "official_url": null,
+        "url_fetched_at": null,
+        "req_id": null,
+        "req_id_source": null,
+        "posted_at": "2026-12-18",
+        "location": "Austin, TX",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "unstated",
+        "source": "finder_lane_a",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-20T09:30:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": null
+      },
+      "entry_id": "RC-21:FIND-SYN-2101"
+    },
+    {
+      "id": "EVT-SYN-2101",
+      "case": "RC-21",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2101",
+        "find_id": "FIND-SYN-2101",
+        "type": "find_appended",
+        "at": "2026-12-20T09:30:00-08:00",
+        "actor": "finder_lane_a",
+        "evidence_source": "portal",
+        "evidence_ref": "https://aggregator.example.test/listings/alder-ml-infra"
+      },
+      "entry_id": "RC-21:EVT-SYN-2101"
+    },
+    {
+      "id": "EVT-SYN-2102",
+      "case": "RC-21",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2102",
+        "find_id": "FIND-SYN-2101",
+        "type": "note",
+        "at": "2026-12-20T09:32:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "portal",
+        "evidence_ref": "https://careers.aldercloud.example.test/jobs",
+        "detail": {
+          "resolution_outcome": "unresolved-generic",
+          "candidate_url": "https://careers.aldercloud.example.test/jobs",
+          "reason": "Fetched page is generic careers index without role-specific title or req_id; Find remains in unscored_hold"
+        }
+      },
+      "entry_id": "RC-21:EVT-SYN-2102"
+    },
+    {
+      "id": "FIND-SYN-2201",
+      "case": "RC-22",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-2201",
+        "employer": "Quartz Robotics",
+        "title": "Robotics Software Engineer",
+        "source_url": "https://boards.example.test/quartz/2201",
+        "official_url": "https://careers.quartz.example.test/jobs/R-2201",
+        "url_fetched_at": "2026-12-20T09:40:00-08:00",
+        "req_id": "R-2201",
+        "req_id_source": "official_posting",
+        "posted_at": "2026-12-17",
+        "location": "Seattle, WA",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_eligible",
+        "source": "finder_lane_a",
+        "found_by": "finder_lane_a",
+        "found_at": "2026-12-20T09:38:00-08:00",
+        "state": "queued",
+        "dedupe": {
+          "result": "no_candidate_found",
+          "fingerprint_basis": "official_req_id"
+        }
+      },
+      "entry_id": "RC-22:FIND-SYN-2201"
+    },
+    {
+      "id": "EVT-SYN-2200",
+      "case": "RC-22",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2200",
+        "process_id": "PRC-SYN-2201",
+        "application_id": null,
+        "origin": "application",
+        "type": "process_created",
+        "at": "2026-12-20T09:45:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "evidence_ref": "FIND-SYN-2201",
+        "detail": {
+          "employer": "Quartz Robotics",
+          "title": "Robotics Software Engineer",
+          "promoted_from_find_id": "FIND-SYN-2201"
+        }
+      },
+      "entry_id": "RC-22:EVT-SYN-2200"
+    },
+    {
+      "id": "EVT-SYN-2201",
+      "case": "RC-22",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2201",
+        "find_id": "FIND-SYN-2201",
+        "type": "find_state_changed",
+        "at": "2026-12-20T09:45:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "queued",
+          "promoted_process_id": "PRC-SYN-2201"
+        }
+      },
+      "entry_id": "RC-22:EVT-SYN-2201"
+    },
+    {
+      "id": "EVT-SYN-2202",
+      "case": "RC-22",
+      "schema": "event",
+      "expected": "pass",
+      "record": {
+        "event_id": "EVT-SYN-2202",
+        "find_id": "FIND-SYN-2202",
+        "type": "find_state_changed",
+        "at": "2026-12-20T09:45:01-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "evidence_ref": "EVT-SYN-2201",
+        "detail": {
+          "from_state": "unscored_hold",
+          "to_state": "unscored_hold",
+          "repointed_from_find_id": "FIND-SYN-2201",
+          "repointed_to_process_id": "PRC-SYN-2201"
+        }
+      },
+      "entry_id": "RC-22:EVT-SYN-2202"
+    },
+    {
+      "id": "FIND-SYN-2202-PROJECTED",
+      "case": "RC-22",
+      "schema": "find-candidate",
+      "expected": "pass",
+      "record": {
+        "find_id": "FIND-SYN-2202",
+        "employer": "Quartz Robotics Inc.",
+        "title": "Software Engineer, Robotics",
+        "source_url": "https://aggregator.example.test/quartz/robotics-2201",
+        "official_url": "https://careers.quartz.example.test/jobs/R-2201",
+        "url_fetched_at": "2026-12-20T09:42:00-08:00",
+        "req_id": "R-2201",
+        "req_id_source": "official_posting",
+        "posted_at": "2026-12-17",
+        "location": "Seattle, WA",
+        "stated_years": "2+ years",
+        "stated_min_months": 24,
+        "sponsorship_state": "stated_eligible",
+        "source": "finder_lane_b",
+        "found_by": "finder_lane_b",
+        "found_at": "2026-12-20T09:41:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "duplicate_candidate",
+          "confidence": "high",
+          "fingerprint_basis": "official_req_id",
+          "reasons": [
+            "exact_official_req_id_match_repointed_to_process"
+          ],
+          "candidates": [
+            {
+              "confidence": "high",
+              "fingerprint_basis": "official_req_id",
+              "reasons": [
+                "exact_official_req_id_match_repointed_to_process"
+              ],
+              "matched_process_id": "PRC-SYN-2201",
+              "queue_id": "QUEUE-SYN-2201"
+            }
+          ],
+          "matched_process_id": "PRC-SYN-2201",
+          "matched_find_id": null,
+          "queue_id": "QUEUE-SYN-2201"
+        }
+      },
+      "entry_id": "RC-22:FIND-SYN-2202-PROJECTED"
+    },
+    {
+      "id": "FIND-NEG-2202-ORPHAN-CANDIDATE",
+      "case": "RC-22",
+      "schema": "find-candidate",
+      "expected": "fail",
+      "record": {
+        "find_id": "FIND-SYN-2202",
+        "employer": "Quartz Robotics Inc.",
+        "title": "Software Engineer, Robotics",
+        "source": "finder_lane_b",
+        "found_by": "finder_lane_b",
+        "found_at": "2026-12-20T09:41:00-08:00",
+        "state": "unscored_hold",
+        "dedupe": {
+          "result": "duplicate_candidate",
+          "confidence": "medium",
+          "reasons": [
+            "orphan_candidate_missing_target_id"
+          ],
+          "candidates": [
+            {
+              "confidence": "medium",
+              "reasons": [
+                "orphan_candidate_missing_target_id"
+              ]
+            }
+          ]
+        }
+      },
+      "failure_keywords": [
+        "oneOf",
+        "dedupe"
+      ],
+      "entry_id": "RC-22:FIND-NEG-2202-ORPHAN-CANDIDATE"
+    },
+    {
+      "id": "EVT-NEG-2301-EMPTY-PROCESS",
+      "case": "RC-23",
+      "schema": "event",
+      "expected": "fail",
+      "record": {
+        "event_id": "EVT-NEG-2301",
+        "process_id": "",
+        "type": "note",
+        "at": "2026-12-20T09:50:00-08:00",
+        "actor": "tracker_writer",
+        "evidence_source": "tracker",
+        "detail": {
+          "note": "empty-string process_id must fail V012-01 minLength: 1"
+        }
+      },
+      "failure_keywords": [
+        "oneOf"
+      ],
+      "entry_id": "RC-23:EVT-NEG-2301-EMPTY-PROCESS"
+    },
+    {
+      "id": "EVT-NEG-2302-EMPTY-FIND",
+      "case": "RC-23",
+      "schema": "event",
+      "expected": "fail",
+      "record": {
+        "event_id": "EVT-NEG-2302",
+        "find_id": "",
+        "process_id": null,
+        "queue_id": null,
+        "run_id": null,
+        "type": "find_appended",
+        "at": "2026-12-20T09:51:00-08:00",
+        "actor": "finder_lane_a",
+        "evidence_source": "portal"
+      },
+      "failure_keywords": [
+        "oneOf"
+      ],
+      "entry_id": "RC-23:EVT-NEG-2302-EMPTY-FIND"
+    },
+    {
+      "id": "EVT-NEG-2303-EMPTY-QUEUE",
+      "case": "RC-23",
+      "schema": "event",
+      "expected": "fail",
+      "record": {
+        "event_id": "EVT-NEG-2303",
+        "queue_id": "",
+        "type": "queue_decision",
+        "at": "2026-12-20T09:52:00-08:00",
+        "actor": "human",
+        "evidence_source": "human_report"
+      },
+      "failure_keywords": [
+        "oneOf"
+      ],
+      "entry_id": "RC-23:EVT-NEG-2303-EMPTY-QUEUE"
+    },
+    {
+      "id": "EVT-NEG-2304-EMPTY-RUN",
+      "case": "RC-23",
+      "schema": "event",
+      "expected": "fail",
+      "record": {
+        "event_id": "EVT-NEG-2304",
+        "run_id": "",
+        "type": "run_incomplete",
+        "at": "2026-12-20T09:53:00-08:00",
+        "actor": "outreach_agent",
+        "evidence_source": "tracker",
+        "incomplete": true
+      },
+      "failure_keywords": [
+        "oneOf"
+      ],
+      "entry_id": "RC-23:EVT-NEG-2304-EMPTY-RUN"
+    }
+  ]
+}

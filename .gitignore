@@ -1,0 +1,18 @@
+# Instance data is private by default (SECURITY.md): a fork must not be able
+# to accidentally publish the user's own search. Anchored to the repo root so
+# it cannot swallow templates/instance/ (the shipped blank starter).
+/instance/
+*.jsonl
+.env
+
+# Narrow exception: the shipped synthetic example is public on purpose.
+!examples/synthetic-instance/**
+!examples/synthetic-instance/*.jsonl
+
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/

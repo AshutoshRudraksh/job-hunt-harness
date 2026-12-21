@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "instruction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "instruction_id",
+    "issued_by",
+    "issued_at",
+    "status"
+  ],
+  "properties": {
+    "instruction_id": {
+      "type": "string",
+      "description": "Minted only when a human issues an instruction (\u00a77.1). Agents cannot mint instruction records."
+    },
+    "issued_by": {
+      "type": "string",
+      "description": "The configured human role (\u00a79.1 human_role)."
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "What the instruction covers (item, thread, or batch reference)."
+    },
+    "status": {
+      "enum": [
+        "active",
+        "consumed",
+        "superseded"
+      ]
+    }
+  }
+}

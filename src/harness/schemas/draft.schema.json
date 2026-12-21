@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "draft_id",
+    "kind",
+    "body",
+    "payload_sha256",
+    "status",
+    "created_at",
+    "created_by"
+  ],
+  "properties": {
+    "draft_id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "email",
+        "followup",
+        "reachout",
+        "application_payload"
+      ]
+    },
+    "body": {
+      "type": "string",
+      "description": "The exact text as it would be shown for approval (\u00a77.1). Any edit changes payload_sha256 and voids prior approval."
+    },
+    "payload_sha256": {
+      "type": "string"
+    },
+    "instruction_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "presented",
+        "approved",
+        "denied",
+        "executed"
+      ],
+      "description": "A draft record is never itself executable: the executor rejects draft records (\u00a77.1). Status moves only via approval/denial/execution events (\u00a79.4) bound to payload_sha256 under a live instruction_id."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string"
+    }
+  }
+}

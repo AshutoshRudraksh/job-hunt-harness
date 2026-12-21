@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "application",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "application_id",
+    "process_id",
+    "employer",
+    "title",
+    "submitted_at",
+    "account_label"
+  ],
+  "properties": {
+    "application_id": {
+      "type": "string",
+      "description": "Minted locally once at submission (\u00a75.3). Never derived from free text, never reused."
+    },
+    "process_id": {
+      "type": "string"
+    },
+    "employer": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "req_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "official_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "account_label": {
+      "type": "string",
+      "description": "Opaque user-defined label matching a config accounts[] entry (Q9). Never an email address or credential."
+    },
+    "resume_variant": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "referral_state": {
+      "enum": [
+        "none",
+        "requested",
+        "confirmed",
+        "unknown"
+      ]
+    },
+    "confirmation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "screenshot",
+            "confirmation_email",
+            "portal_record"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

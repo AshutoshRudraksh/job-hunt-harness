@@ -1,4 +1,4 @@
-"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 pieces 1 to 3).
+"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 pieces 1 to 4).
 
 One append primitive. The lock is POSIX flock(2) on the sidecar
 ``<log_path>.lock``, never on the log file itself.
@@ -9,8 +9,10 @@ any record whose actor is the configured human role (spec v0.1.4
 §7.1). On both channels, an event-shaped record — a JSON object
 carrying a ``type`` key — must name exactly one non-null subject among
 process_id, find_id, queue_id, and run_id (spec v0.1.4 §9.4);
-application_id never counts as a subject. A rejected append writes
-nothing and leaves the log byte-for-byte unchanged.
+application_id never counts as a subject. A subject key carrying an
+empty string is malformed, not absent: its presence alone rejects the
+append, and it never counts toward the one subject. A rejected append
+writes nothing and leaves the log byte-for-byte unchanged.
 """
 
 from __future__ import annotations
@@ -69,7 +71,7 @@ def append_line(
     one is configured), is rejected. On both channels the §9.4 subject
     rule applies to event-shaped records (JSON objects carrying a
     ``type`` key): exactly one of the four subject keys must be
-    non-null.
+    non-null, and none of them may carry an empty string.
     """
     path = Path(log_path)
     lock_path = Path(str(path) + ".lock")
@@ -95,7 +97,10 @@ def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
     type, no actor, and no subject keys, and validating such lines is a
     later piece's job, not this gate's. The subject rule is scoped to
     event-shaped records — objects carrying a ``type`` key — so plain
-    payload lines appended through this primitive stay valid.
+    payload lines appended through this primitive stay valid. Within
+    that scope, a subject key present with an empty-string value is
+    rejected outright: the string is non-null, so piece 3's count alone
+    would treat it as a named subject, but an empty ID names nothing.
     """
     try:
         record = json.loads(line)
@@ -104,6 +109,13 @@ def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
     if not isinstance(record, dict):
         return
     if "type" in record:
+        empty = [key for key in SUBJECT_KEYS if record.get(key) == ""]
+        if empty:
+            raise AppendRejectedError(
+                "subject key(s) "
+                f"{', '.join(empty)} carry an empty string; an "
+                "empty-string subject is malformed, not absent"
+            )
         subjects = [key for key in SUBJECT_KEYS if record.get(key) is not None]
         if len(subjects) != 1:
             raise AppendRejectedError(

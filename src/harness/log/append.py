@@ -1,4 +1,4 @@
-"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 pieces 1 to 4).
+"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 pieces 1 to 5).
 
 One append primitive. The lock is POSIX flock(2) on the sidecar
 ``<log_path>.lock``, never on the log file itself.
@@ -11,8 +11,11 @@ carrying a ``type`` key — must name exactly one non-null subject among
 process_id, find_id, queue_id, and run_id (spec v0.1.4 §9.4);
 application_id never counts as a subject. A subject key carrying an
 empty string is malformed, not absent: its presence alone rejects the
-append, and it never counts toward the one subject. A rejected append
-writes nothing and leaves the log byte-for-byte unchanged.
+append, and it never counts toward the one subject. On both channels,
+a ``correction`` event must carry a non-empty ``corrects_event_id``
+naming the event it fixes (spec v0.1.4 §5.2); the correction is a new
+line and the original is never rewritten. A rejected append writes
+nothing and leaves the log byte-for-byte unchanged.
 """
 
 from __future__ import annotations
@@ -52,7 +55,7 @@ class LockUnavailableError(Exception):
 
 
 class AppendRejectedError(Exception):
-    """Raised when the append-time gate rejects an append (spec §7.1, §9.4)."""
+    """Raised when the append-time gate rejects an append (spec §5.2, §7.1, §9.4)."""
 
 
 def append_line(
@@ -71,7 +74,10 @@ def append_line(
     one is configured), is rejected. On both channels the §9.4 subject
     rule applies to event-shaped records (JSON objects carrying a
     ``type`` key): exactly one of the four subject keys must be
-    non-null, and none of them may carry an empty string.
+    non-null, and none of them may carry an empty string. On both
+    channels a ``correction`` event must also carry a non-empty
+    ``corrects_event_id`` (§5.2); there is no check that the referenced
+    event exists.
     """
     path = Path(log_path)
     lock_path = Path(str(path) + ".lock")
@@ -90,17 +96,22 @@ def append_line(
 def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
     """Enforce the append-time rejection gate for one event record.
 
-    Two rule sets live here. The §9.4 subject rule is a validity rule
-    and applies on both channels; the §7.1 reserved-type and human-role
-    checks are permission rules and apply on the agent channel only. A
-    line that is not a JSON object passes both: it carries no reserved
-    type, no actor, and no subject keys, and validating such lines is a
-    later piece's job, not this gate's. The subject rule is scoped to
-    event-shaped records — objects carrying a ``type`` key — so plain
-    payload lines appended through this primitive stay valid. Within
-    that scope, a subject key present with an empty-string value is
-    rejected outright: the string is non-null, so piece 3's count alone
-    would treat it as a named subject, but an empty ID names nothing.
+    Two rule sets live here. The §9.4 subject rule and the §5.2
+    correction rule are validity rules and apply on both channels; the
+    §7.1 reserved-type and human-role checks are permission rules and
+    apply on the agent channel only. A line that is not a JSON object
+    passes both: it carries no reserved type, no actor, and no subject
+    keys, and validating such lines is a later piece's job, not this
+    gate's. The subject rule is scoped to event-shaped records —
+    objects carrying a ``type`` key — so plain payload lines appended
+    through this primitive stay valid. Within that scope, a subject key
+    present with an empty-string value is rejected outright: the string
+    is non-null, so piece 3's count alone would treat it as a named
+    subject, but an empty ID names nothing. The correction rule is
+    scoped the same way: a ``correction`` event fixes an earlier event
+    by reference, so its ``corrects_event_id`` must be a non-empty
+    string; whether that event exists is the reader's concern, not the
+    gate's.
     """
     try:
         record = json.loads(line)
@@ -122,6 +133,13 @@ def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
                 "event must name exactly one non-null subject among "
                 f"{', '.join(SUBJECT_KEYS)}; found {len(subjects)}"
             )
+        if record.get("type") == "correction":
+            corrects = record.get("corrects_event_id")
+            if not isinstance(corrects, str) or corrects == "":
+                raise AppendRejectedError(
+                    "correction event must carry a non-empty "
+                    "corrects_event_id naming the event it fixes"
+                )
     if channel != "agent":
         return
     event_type = record.get("type")

@@ -9,23 +9,23 @@ terminating newline is the signature of a holder killed mid-write
 are terminated lines that do not parse as a JSON object (recovery
 notes written by the append path), which are not events.
 
-``write_view`` materializes the projection next to the log. An
-existing view whose lines are a prefix of the fresh render's lines
-was a faithful projection of an earlier state of the log: it is
-stale, not edited, and is regenerated in place. That covers the
-identical view and ordinary log growth — and a hand-deleted tail
-row, which also satisfies the prefix property and is regenerated
-back; the projection carries no information beyond the log, so
-restoring it loses nothing. Any other difference is a manual edit:
+``write_view`` materializes the projection next to the log and
+keeps a provenance sidecar beside it recording the hash of the
+view bytes as last written. A differing view whose bytes still
+match that record is exactly as ``write_view`` left it, so the
+difference is ordinary log growth and the view is regenerated.
+Any other difference — a hand edit, a deleted row, an emptied
+file, or a missing or stale sidecar — cannot be proven innocent:
 the write raises ViewDivergenceError naming the first differing
-line, and the existing file is left byte-for-byte untouched. The
-edit is surfaced, never silently overwritten and never imported
+line, and both files are left byte-for-byte untouched. The edit
+is surfaced, never silently overwritten and never imported
 as truth.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -92,38 +92,81 @@ def render_csv(log_path: str | Path) -> str:
 def write_view(log_path: str | Path, view_path: str | Path) -> None:
     """Write the regenerated CSV projection to ``view_path``.
 
-    A missing view is created. An existing view identical to the
-    fresh render is left unchanged. An existing view whose lines
-    are a prefix of the fresh render's lines is stale — a faithful
-    projection of an earlier state of the log — and is regenerated
-    with the fresh render; this is how ordinary log growth updates
-    the view. Any other existing view was manually edited: the
-    write raises ViewDivergenceError naming the first differing
-    line (1-based, the header is line 1) and the file is left
-    byte-for-byte untouched.
+    Next to the view, ``write_view`` maintains a provenance sidecar
+    (``str(view_path) + ".provenance"``, JSON) recording the
+    SHA-256 of the view bytes as last written here.
+
+    A missing view is created, with its sidecar. An existing view
+    identical to the fresh render is left unchanged, and its
+    sidecar is written or refreshed so it records those bytes. An
+    existing view that differs from the fresh render is
+    regenerated only when the sidecar's recorded hash matches the
+    view's current bytes: the view is then exactly as
+    ``write_view`` last left it, so the difference is ordinary log
+    growth, not an edit.
+
+    Every other difference fails closed. Judging by shape alone
+    cannot distinguish staleness from damage — a view emptied by
+    hand or missing its final row has the same shape as a stale
+    one — so a view whose provenance does not check out (no
+    sidecar, an unreadable or malformed sidecar, or a hash
+    mismatch) is treated as manually edited: the write raises
+    ViewDivergenceError naming the first differing line (1-based,
+    the header is line 1) and leaves both the view and the sidecar
+    byte-for-byte untouched. Provenance that cannot prove the view
+    untouched never regenerates over it.
     """
-    fresh = render_csv(log_path)
+    fresh = render_csv(log_path).encode("utf-8")
     path = Path(view_path)
+    sidecar = Path(str(path) + ".provenance")
     if not path.exists():
-        path.write_bytes(fresh.encode("utf-8"))
+        path.write_bytes(fresh)
+        _write_sidecar(sidecar, fresh)
         return
     existing = path.read_bytes()
-    if existing == fresh.encode("utf-8"):
+    if existing == fresh:
+        # Nothing to regenerate; make sure provenance records the
+        # bytes now on disk.
+        if _recorded_view_hash(sidecar) != hashlib.sha256(existing).hexdigest():
+            _write_sidecar(sidecar, existing)
+        return
+    if _recorded_view_hash(sidecar) == hashlib.sha256(existing).hexdigest():
+        # Untouched since write_view last wrote it: the difference
+        # is pure log growth. Regenerate and record the new bytes.
+        path.write_bytes(fresh)
+        _write_sidecar(sidecar, fresh)
         return
     existing_lines = _lines(existing.decode("utf-8", errors="replace"))
-    fresh_lines = _lines(fresh)
-    if _is_prefix(existing_lines, fresh_lines):
-        # Stale, not edited: regenerate. A hand-deleted tail row
-        # also lands here and is restored — the projection carries
-        # no information beyond the log, so nothing is lost.
-        path.write_bytes(fresh.encode("utf-8"))
-        return
+    fresh_lines = _lines(fresh.decode("utf-8"))
     line_no = _first_differing_line(existing_lines, fresh_lines)
     raise ViewDivergenceError(
         f"CSV view diverges from the log at line {line_no}; "
         "the view is a regenerated projection, so the discrepancy "
         "is surfaced rather than overwritten"
     )
+
+
+def _write_sidecar(sidecar: Path, view_bytes: bytes) -> None:
+    """Record ``view_bytes``' hash as the view's provenance."""
+    payload = {"view_sha256": hashlib.sha256(view_bytes).hexdigest()}
+    sidecar.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+
+
+def _recorded_view_hash(sidecar: Path) -> str | None:
+    """The view hash recorded in ``sidecar``, or None.
+
+    None when the sidecar is missing, unreadable, malformed, or
+    records no string hash — provenance that cannot be read cannot
+    prove anything, so callers treat it as absent and fail closed.
+    """
+    try:
+        data = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    digest = data.get("view_sha256")
+    return digest if isinstance(digest, str) else None
 
 
 def _cell(record: dict, column: str) -> str:
@@ -150,11 +193,6 @@ def _lines(text: str) -> list[str]:
     if text == "":
         return []
     return text.split("\n")
-
-
-def _is_prefix(lines: list[str], full: list[str]) -> bool:
-    """True when ``lines`` matches the first ``len(lines)`` of ``full``."""
-    return len(lines) <= len(full) and full[: len(lines)] == lines
 
 
 def _first_differing_line(existing_lines: list[str], fresh_lines: list[str]) -> int:

@@ -56,7 +56,7 @@ RESERVED_TYPES = [
     "duplicate_confirmed",
 ]
 
-SEED_LINE = '{"type":"note","actor":"claude"}'
+SEED_LINE = '{"type":"note","actor":"claude","find_id":"find-1"}'
 # A following append that starts the bounded lock retry (50 x 100 ms)
 # would take seconds; a free lock answers in well under this bound.
 LOCK_FREE_CEILING_S = 3.0
@@ -76,7 +76,7 @@ def test_agent_append_reserved_type_rejected_writes_nothing(
     # no separate duplicate_confirmed test is needed.
     log = _seeded_log(tmp_path)
     before = log.read_bytes()
-    line = '{"type":"%s","actor":"claude"}' % reserved_type
+    line = '{"type":"%s","actor":"claude","find_id":"find-1"}' % reserved_type
     with pytest.raises(AppendRejectedError):
         append_line(log, line)
     assert log.read_bytes() == before
@@ -88,7 +88,7 @@ def test_agent_append_note_with_human_role_actor_rejected(tmp_path):
     with pytest.raises(AppendRejectedError):
         append_line(
             log,
-            '{"type":"note","actor":"ashutosh"}',
+            '{"type":"note","actor":"ashutosh","find_id":"find-1"}',
             human_role="ashutosh",
         )
     assert log.read_bytes() == before
@@ -96,7 +96,7 @@ def test_agent_append_note_with_human_role_actor_rejected(tmp_path):
 
 def test_agent_append_note_with_other_actor_appends(tmp_path):
     log = tmp_path / "events.jsonl"
-    line = '{"type":"note","actor":"claude"}'
+    line = '{"type":"note","actor":"claude","find_id":"find-1"}'
     append_line(log, line, human_role="ashutosh")
     assert log.read_bytes() == (line + "\n").encode()
 
@@ -104,17 +104,17 @@ def test_agent_append_note_with_other_actor_appends(tmp_path):
 def test_rejection_does_not_hold_lock(tmp_path):
     log = _seeded_log(tmp_path)
     with pytest.raises(AppendRejectedError):
-        append_line(log, '{"type":"approval_granted","actor":"claude"}')
+        append_line(log, '{"type":"approval_granted","actor":"claude","find_id":"find-1"}')
     started = time.monotonic()
-    append_line(log, '{"type":"note","actor":"claude"}')
+    append_line(log, '{"type":"note","actor":"claude","find_id":"find-1"}')
     assert time.monotonic() - started < LOCK_FREE_CEILING_S
     assert log.read_bytes() == (
-        SEED_LINE + "\n" + '{"type":"note","actor":"claude"}' + "\n"
+        SEED_LINE + "\n" + '{"type":"note","actor":"claude","find_id":"find-1"}' + "\n"
     ).encode()
 
 
 def test_human_channel_bypasses_gate(tmp_path):
     log = tmp_path / "events.jsonl"
-    line = '{"type":"approval_granted","actor":"ashutosh"}'
+    line = '{"type":"approval_granted","actor":"ashutosh","find_id":"find-1"}'
     append_line(log, line, channel="human", human_role="ashutosh")
     assert log.read_bytes() == (line + "\n").encode()

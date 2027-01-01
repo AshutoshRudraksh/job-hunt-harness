@@ -43,11 +43,11 @@ import signal
 from harness.log.append import append_line
 
 COMPLETED_LINES = [
-    b'{"type":"note","n":1}',
-    b'{"type":"note","n":2}',
+    b'{"type":"note","n":1,"find_id":"find-1"}',
+    b'{"type":"note","n":2,"find_id":"find-1"}',
 ]
 PARTIAL_TAIL = b'{"type":"note","actor":"writer-a","text":"cut off mid-wri'
-NEW_LINE = '{"type":"note","actor":"writer-b"}'
+NEW_LINE = '{"type":"note","actor":"writer-b","find_id":"find-1"}'
 
 
 def _append_with_fatal_truncate(log_path, line):

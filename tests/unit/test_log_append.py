@@ -88,15 +88,15 @@ def _append_many(log_path, lines):
 
 def test_append_writes_exactly_one_complete_line(tmp_path):
     log = tmp_path / "events.jsonl"
-    append_line(log, '{"type":"note","n":1}')
-    assert log.read_bytes() == b'{"type":"note","n":1}\n'
+    append_line(log, '{"type":"note","n":1,"find_id":"find-1"}')
+    assert log.read_bytes() == b'{"type":"note","n":1,"find_id":"find-1"}\n'
     # §2.1: the lock lives on the sidecar, never on the log file itself.
     assert (tmp_path / "events.jsonl.lock").exists()
 
 
 def test_sequential_appends_stay_line_aligned(tmp_path):
     log = tmp_path / "events.jsonl"
-    lines = ['{"type":"note","n":%d}' % n for n in range(5)]
+    lines = ['{"type":"note","n":%d,"find_id":"find-1"}' % n for n in range(5)]
     for line in lines:
         append_line(log, line)
     data = log.read_bytes()
@@ -158,7 +158,7 @@ def test_killed_holder_partial_tail_quarantined_next_writer_proceeds(tmp_path):
     # The OS released the dead holder's lock: the next writer proceeds
     # well inside the bounded retry.
     started = time.monotonic()
-    append_line(log, '{"type":"note","actor":"writer-b"}')
+    append_line(log, '{"type":"note","actor":"writer-b","find_id":"find-1"}')
     assert time.monotonic() - started < RECOVERY_CEILING_S
 
     data = log.read_bytes()
@@ -169,13 +169,13 @@ def test_killed_holder_partial_tail_quarantined_next_writer_proceeds(tmp_path):
     # preserved verbatim in the recovery note, the first append under the
     # new hold, and the partial tail itself is truncated from the log.
     assert partial in lines[0]
-    assert lines[1] == b'{"type":"note","actor":"writer-b"}'
+    assert lines[1] == b'{"type":"note","actor":"writer-b","find_id":"find-1"}'
     assert data.count(partial) == 1
 
 
 def test_lock_timeout_fails_and_writes_nothing(tmp_path):
     log = tmp_path / "events.jsonl"
-    log.write_bytes(b'{"type":"note","n":0}\n')
+    log.write_bytes(b'{"type":"note","n":0,"find_id":"find-1"}\n')
     before = log.read_bytes()
     ready = tmp_path / "holder-ready"
     ctx = multiprocessing.get_context("fork")
@@ -185,7 +185,7 @@ def test_lock_timeout_fails_and_writes_nothing(tmp_path):
         _wait_for(ready)
         started = time.monotonic()
         with pytest.raises(LockUnavailableError):
-            append_line(log, '{"type":"note","n":1}')
+            append_line(log, '{"type":"note","n":1,"find_id":"find-1"}')
         elapsed = time.monotonic() - started
     finally:
         if holder.is_alive():

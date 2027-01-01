@@ -9,8 +9,9 @@ any record whose actor is the configured human role (spec v0.1.4
 §7.1). On both channels, an event-shaped record — a JSON object
 carrying a ``type`` key — must name exactly one non-null subject among
 process_id, find_id, queue_id, and run_id (spec v0.1.4 §9.4);
-application_id never counts as a subject. A subject key carrying an
-empty string is malformed, not absent: its presence alone rejects the
+application_id never counts as a subject. A subject value must be a
+non-empty string: a key carrying a non-string value or an empty
+string is malformed, not absent — its presence alone rejects the
 append, and it never counts toward the one subject. On both channels,
 a ``correction`` event must carry a non-empty ``corrects_event_id``
 naming the event it fixes (spec v0.1.4 §5.2); the correction is a new
@@ -74,7 +75,8 @@ def append_line(
     one is configured), is rejected. On both channels the §9.4 subject
     rule applies to event-shaped records (JSON objects carrying a
     ``type`` key): exactly one of the four subject keys must be
-    non-null, and none of them may carry an empty string. On both
+    non-null, and every non-null subject value must be a non-empty
+    string. On both
     channels a ``correction`` event must also carry a non-empty
     ``corrects_event_id`` (§5.2); there is no check that the referenced
     event exists.
@@ -105,9 +107,11 @@ def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
     gate's. The subject rule is scoped to event-shaped records —
     objects carrying a ``type`` key — so plain payload lines appended
     through this primitive stay valid. Within that scope, a subject key
-    present with an empty-string value is rejected outright: the string
-    is non-null, so piece 3's count alone would treat it as a named
-    subject, but an empty ID names nothing. The correction rule is
+    present with a value that is not a non-empty string is rejected
+    outright: the value is non-null, so piece 3's count alone would
+    treat it as a named subject, but the event schema types every
+    subject as string-or-null, and an empty string names nothing. The
+    correction rule is
     scoped the same way: a ``correction`` event fixes an earlier event
     by reference, so its ``corrects_event_id`` must be a non-empty
     string; whether that event exists is the reader's concern, not the
@@ -120,12 +124,18 @@ def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
     if not isinstance(record, dict):
         return
     if "type" in record:
-        empty = [key for key in SUBJECT_KEYS if record.get(key) == ""]
-        if empty:
+        malformed = [
+            key
+            for key in SUBJECT_KEYS
+            if record.get(key) is not None
+            and (not isinstance(record[key], str) or record[key] == "")
+        ]
+        if malformed:
             raise AppendRejectedError(
                 "subject key(s) "
-                f"{', '.join(empty)} carry an empty string; an "
-                "empty-string subject is malformed, not absent"
+                f"{', '.join(malformed)} carry a value that is not a "
+                "non-empty string; a malformed subject is rejected, "
+                "not treated as absent"
             )
         subjects = [key for key in SUBJECT_KEYS if record.get(key) is not None]
         if len(subjects) != 1:

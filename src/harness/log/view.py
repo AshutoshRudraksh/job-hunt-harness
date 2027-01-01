@@ -20,6 +20,12 @@ the write raises ViewDivergenceError naming the first differing
 line, and both files are left byte-for-byte untouched. The edit
 is surfaced, never silently overwritten and never imported
 as truth.
+
+Provenance is proven at read time, so regeneration re-verifies
+the view immediately before the atomic swap that replaces it:
+a concurrent human edit landing in between is detected and
+surfaced the same way, never overwritten. An edit landing after
+the swap is caught by the provenance check on the next call.
 """
 
 from __future__ import annotations
@@ -28,6 +34,8 @@ import csv
 import hashlib
 import io
 import json
+import os
+import tempfile
 from pathlib import Path
 
 # The projection's columns, in order (spec v0.1.4 §5.2). ``detail``
@@ -115,12 +123,28 @@ def write_view(log_path: str | Path, view_path: str | Path) -> None:
     the header is line 1) and leaves both the view and the sidecar
     byte-for-byte untouched. Provenance that cannot prove the view
     untouched never regenerates over it.
+
+    The provenance proof is taken when the view is read, but the
+    regeneration happens later, and no lock can close that gap:
+    a human editor is unaware of any lock ``write_view`` might
+    hold and does not take it. So on the regenerate path the view
+    is re-read and compared with the bytes the decision was based
+    on, immediately before the write. If the bytes moved, the
+    write raises ViewDivergenceError naming the first differing
+    line between the view now on disk and the fresh render, and
+    leaves both files untouched — the concurrent edit is surfaced,
+    never overwritten. Detection at the last moment before the
+    swap is the contract; the swap itself is atomic (a temp file
+    in the same directory, fsynced, then ``os.replace``), as is
+    the sidecar write that follows it, and an edit landing after
+    the swap changes the view's hash, so the provenance check
+    catches it on the next call.
     """
     fresh = render_csv(log_path).encode("utf-8")
     path = Path(view_path)
     sidecar = Path(str(path) + ".provenance")
     if not path.exists():
-        path.write_bytes(fresh)
+        _write_atomically(path, fresh)
         _write_sidecar(sidecar, fresh)
         return
     existing = path.read_bytes()
@@ -131,25 +155,62 @@ def write_view(log_path: str | Path, view_path: str | Path) -> None:
             _write_sidecar(sidecar, existing)
         return
     if _recorded_view_hash(sidecar) == hashlib.sha256(existing).hexdigest():
-        # Untouched since write_view last wrote it: the difference
-        # is pure log growth. Regenerate and record the new bytes.
-        path.write_bytes(fresh)
+        # Untouched since write_view last wrote it, as of the read
+        # above: the difference is pure log growth. Re-verify the
+        # view has not moved since that read — a concurrent edit
+        # landing in between must surface, not be overwritten —
+        # then regenerate atomically and record the new bytes.
+        current = path.read_bytes()
+        if current != existing:
+            raise _divergence_error(current, fresh)
+        _write_atomically(path, fresh)
         _write_sidecar(sidecar, fresh)
         return
+    raise _divergence_error(existing, fresh)
+
+
+def _divergence_error(existing: bytes, fresh: bytes) -> ViewDivergenceError:
+    """The named-discrepancy error for a view that may not be overwritten."""
     existing_lines = _lines(existing.decode("utf-8", errors="replace"))
     fresh_lines = _lines(fresh.decode("utf-8"))
     line_no = _first_differing_line(existing_lines, fresh_lines)
-    raise ViewDivergenceError(
+    return ViewDivergenceError(
         f"CSV view diverges from the log at line {line_no}; "
         "the view is a regenerated projection, so the discrepancy "
         "is surfaced rather than overwritten"
     )
 
 
+def _write_atomically(path: Path, data: bytes) -> None:
+    """Write ``data`` to ``path`` atomically.
+
+    The bytes go to a temp file in the same directory, are
+    fsynced, and are then moved over ``path`` with ``os.replace``,
+    so a concurrent reader sees the old file or the new one, never
+    a torn write. The temp file is removed on any failure, so no
+    strays are left behind.
+    """
+    fd, tmp_name = tempfile.mkstemp(
+        dir=str(path.parent), prefix=path.name + ".", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
 def _write_sidecar(sidecar: Path, view_bytes: bytes) -> None:
     """Record ``view_bytes``' hash as the view's provenance."""
     payload = {"view_sha256": hashlib.sha256(view_bytes).hexdigest()}
-    sidecar.write_text(json.dumps(payload) + "\n", encoding="utf-8")
+    _write_atomically(sidecar, (json.dumps(payload) + "\n").encode("utf-8"))
 
 
 def _recorded_view_hash(sidecar: Path) -> str | None:

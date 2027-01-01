@@ -37,7 +37,13 @@ though the view path moves on to the fresh render; the next
 before anything else and, on a mismatch, raises
 ViewDivergenceError naming the backup as where the overwritten
 edit is preserved. A backup whose bytes still match the record
-proves no edit was clobbered and is simply removed. The
+proves no edit was clobbered and is simply removed. A backup
+left behind by a call that died mid-swap, before its own record
+landed, is recovered when its bytes are identical to the last
+view the sidecar recorded — that byte-identity is proof it is
+the untouched pre-swap view, not an edit — while a backup
+matching no recorded hash stays ambiguous and is never
+discarded. The
 guarantee has one stated bound: a rename-style editor save that
 both begins and completes between the final re-read and the
 rename cannot be detected by any POSIX implementation; every
@@ -131,8 +137,17 @@ def write_view(log_path: str | Path, view_path: str | Path) -> None:
     the call raises ViewDivergenceError naming the backup as
     where the overwritten edit is preserved, and changes nothing.
     A backup that still matches proves no edit was clobbered and
-    is removed. A backup whose recorded hash is missing or
-    unreadable fails closed the same way: raise, change nothing.
+    is removed. A backup left by a call that died mid-swap —
+    before its pre-swap record landed — is recovered instead
+    when its bytes hash to the sidecar's recorded view hash:
+    byte-identity with the last recorded view proves it is that
+    untouched pre-swap view, so it is removed and the call
+    proceeds from the current on-disk state; if that call itself
+    regenerates, it also reconciles the backup its own swap
+    leaves, so a recovered view is left with no leftover backup.
+    A backup matching
+    no recorded hash, or whose provenance cannot be read at all,
+    fails closed the same way: raise, change nothing.
 
     A missing view is created, with its sidecar. An existing view
     identical to the fresh render is left unchanged, and its
@@ -191,7 +206,7 @@ def write_view(log_path: str | Path, view_path: str | Path) -> None:
     path = Path(view_path)
     sidecar = Path(str(path) + ".provenance")
     backup = Path(str(path) + ".pre-swap")
-    _check_pre_swap_backup(backup, sidecar)
+    recovered = _check_pre_swap_backup(backup, sidecar)
     fresh = render_csv(log_path).encode("utf-8")
     if not path.exists():
         _write_atomically(path, fresh)
@@ -218,6 +233,18 @@ def write_view(log_path: str | Path, view_path: str | Path) -> None:
         _create_pre_swap_backup(path, backup)
         _write_atomically(path, fresh)
         _write_sidecar(sidecar, fresh, pre_swap_sha256)
+        if recovered and backup.exists():
+            # This call began by recovering an interrupted swap,
+            # so it leaves no leftover of its own: the backup its
+            # swap just created is reconciled now, while the
+            # record is fresh. Bytes still matching the pre-swap
+            # hash recorded for this swap prove no edit landed in
+            # this call's swap window, so the backup is consumed
+            # here rather than left for the next call. A mismatch
+            # is left in place for the next call's start-of-call
+            # check to surface, as with any other swap.
+            if hashlib.sha256(backup.read_bytes()).hexdigest() == pre_swap_sha256:
+                backup.unlink()
         return
     raise _divergence_error(existing, fresh)
 
@@ -284,29 +311,70 @@ def _check_pre_swap_backup(backup: Path, sidecar: Path) -> None:
     A backup whose current bytes still hash to the sidecar's
     recorded ``pre_swap_sha256`` proves no edit was clobbered by
     the swap that left it: it is removed and the call proceeds.
-    Any other backup — its bytes moved (an in-place edit landed
-    in the swap window and was overwritten in the view), or its
-    provenance record is missing or unreadable — raises
+    A backup whose bytes moved — an in-place edit landed in the
+    swap window and was overwritten in the view — raises
     ViewDivergenceError naming the backup as where the
     overwritten edit is preserved, and changes nothing.
+
+    One leftover is not an edit but a corpse: a ``write_view``
+    call that died mid-swap, after creating the backup but before
+    its sidecar record landed (or after the swap but before the
+    sidecar write), leaves a backup whose ``pre_swap_sha256`` is
+    null or stale. Such a backup is recovered when its bytes hash
+    to the sidecar's recorded ``view_sha256``: byte-identity with
+    the last view ``write_view`` recorded is proof the backup is
+    that untouched pre-swap view, not a human edit — no edit
+    produces, byte for byte, the very render the sidecar
+    recorded. The backup is removed and the call proceeds from
+    the current on-disk state, whether the swap never happened
+    (the view still equals the backup) or completed (the view
+    already holds the swapped render, which the call then adopts
+    and re-records consistently).
+
+    A backup matching neither recorded hash is ambiguous — it
+    may be a real edit — and is never discarded: the call raises
+    ViewDivergenceError naming the backup and changes nothing.
+    The same applies when no recorded hash can be read at all.
+
+    Returns True only when a backup was consumed by the
+    interrupted-swap recovery (the byte-match against the
+    recorded view), so the caller can leave the view's state
+    fully reconciled; ordinary consumption returns False.
     """
     if not backup.exists():
-        return
-    recorded = _recorded_pre_swap_hash(sidecar)
-    if recorded is None:
-        raise ViewDivergenceError(
-            f"a pre-swap backup of the CSV view exists at {backup}, "
-            "but its provenance record is missing or unreadable; "
-            "the backup is surfaced rather than discarded"
-        )
-    if hashlib.sha256(backup.read_bytes()).hexdigest() != recorded:
+        return False
+    backup_hash = hashlib.sha256(backup.read_bytes()).hexdigest()
+    recorded_pre_swap = _recorded_pre_swap_hash(sidecar)
+    if recorded_pre_swap is not None and backup_hash == recorded_pre_swap:
+        # Proven untouched by the swap that left it: no edit was
+        # clobbered, so the backup is simply consumed.
+        backup.unlink()
+        return False
+    # The pre-swap comparison above is the first test whenever it
+    # can prove the backup untouched. What remains is the
+    # interrupted-swap corpse — its pre-swap record null or stale —
+    # which only the byte-match against the recorded view can
+    # clear.
+    recorded_view = _recorded_view_hash(sidecar)
+    if recorded_view is not None and backup_hash == recorded_view:
+        # Byte-identical to the last recorded view: provably the
+        # untouched pre-swap view, an interrupted-swap artifact.
+        # Consume it and proceed from the on-disk state.
+        backup.unlink()
+        return True
+    if recorded_pre_swap is not None:
         raise ViewDivergenceError(
             "an edit to the CSV view landed during the previous "
             "regeneration's swap window and was overwritten in the "
             f"view; the overwritten edit is preserved in {backup} "
             "and is surfaced rather than discarded"
         )
-    backup.unlink()
+    raise ViewDivergenceError(
+        f"a pre-swap backup of the CSV view exists at {backup}, "
+        "but it matches no recorded view hash, so it cannot be "
+        "proven untouched; the backup is surfaced rather than "
+        "discarded"
+    )
 
 
 def _create_pre_swap_backup(view: Path, backup: Path) -> None:

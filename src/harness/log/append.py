@@ -68,6 +68,19 @@ def append_line(
 ) -> None:
     """Append exactly one newline-terminated line under the writer lock.
 
+    The log path is resolved to its real path (``os.path.realpath``)
+    before anything else happens: the lock sidecar, the partial-tail
+    read, and the crash-safe atomic replace all operate on the
+    resolved path. A symlink to the log therefore stays a symlink and
+    the recovered content lands in the real target, never in a new
+    regular file swapped over the link.
+
+    ``channel`` must be exactly ``"agent"`` or ``"human"``; any other
+    value raises AppendRejectedError before the lock is taken and
+    before anything is written. Channel is an argument, not log state,
+    so it is validated up front and fails closed: a misspelled channel
+    is a caller bug, never a silent grant of human privileges (§7.1).
+
     The gate runs first, under the lock and before any write or
     partial-tail recovery; a violation raises AppendRejectedError and
     leaves the log unchanged. On ``channel="agent"`` the §7.1 checks
@@ -81,7 +94,11 @@ def append_line(
     ``corrects_event_id`` (§5.2); there is no check that the referenced
     event exists.
     """
-    path = Path(log_path)
+    if channel not in ("agent", "human"):
+        raise AppendRejectedError(
+            f"unknown channel {channel!r}; must be 'agent' or 'human'"
+        )
+    path = Path(os.path.realpath(log_path))
     lock_path = Path(str(path) + ".lock")
     lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
     try:

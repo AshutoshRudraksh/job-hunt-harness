@@ -1,12 +1,19 @@
-"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 piece 1).
+"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 pieces 1 and 2).
 
 One append primitive. The lock is POSIX flock(2) on the sidecar
 ``<log_path>.lock``, never on the log file itself.
+
+On the agent channel, an append-time gate (spec v0.1.4 §7.1) runs under
+the lock before anything is written: reserved human-only types are
+rejected, and so is any record whose actor is the configured human
+role. A rejected append writes nothing and leaves the log byte-for-byte
+unchanged.
 """
 
 from __future__ import annotations
 
 import fcntl
+import json
 import os
 import stat
 import tempfile
@@ -17,24 +24,82 @@ _LOCK_ATTEMPTS = 50
 _LOCK_RETRY_S = 0.1
 _RECOVERY_PREFIX = b"recovery: partial tail preserved: "
 
+# Reserved human-only event types (spec v0.1.4 §7.1): an agent channel
+# can never append these; they enter the log only through the human.
+RESERVED_TYPES = frozenset(
+    {
+        "approval_granted",
+        "approval_denied",
+        "approval_text_only",
+        "human_override",
+        "stage_outcome_confirmed",
+        "duplicate_confirmed",
+    }
+)
+
 
 class LockUnavailableError(Exception):
     """Raised when the sidecar lock is not acquired within the bounded retry."""
 
 
-def append_line(log_path: str | Path, line: str) -> None:
-    """Append exactly one newline-terminated line under the writer lock."""
+class AppendRejectedError(Exception):
+    """Raised when the agent-channel gate rejects an append (spec §7.1)."""
+
+
+def append_line(
+    log_path: str | Path,
+    line: str,
+    *,
+    channel: str = "agent",
+    human_role: str | None = None,
+) -> None:
+    """Append exactly one newline-terminated line under the writer lock.
+
+    On ``channel="agent"`` the §7.1 gate runs first, under the lock and
+    before any write or partial-tail recovery: a reserved type, or an
+    actor equal to ``human_role`` (when one is configured), raises
+    AppendRejectedError and leaves the log unchanged. On
+    ``channel="human"`` neither check applies.
+    """
     path = Path(log_path)
     lock_path = Path(str(path) + ".lock")
     lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o644)
     try:
         _acquire(lock_fd)
         try:
+            _check_gate(line, channel=channel, human_role=human_role)
             _append_under_lock(path, line)
         finally:
             fcntl.flock(lock_fd, fcntl.LOCK_UN)
     finally:
         os.close(lock_fd)
+
+
+def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
+    """Enforce the agent-channel rejection gate for one event record.
+
+    Only the two §7.1 checks live here. A line that is not a JSON object
+    carries no reserved type and no actor, so it passes; validating such
+    lines is a later piece's job, not this gate's.
+    """
+    if channel != "agent":
+        return
+    try:
+        record = json.loads(line)
+    except ValueError:
+        return
+    if not isinstance(record, dict):
+        return
+    event_type = record.get("type")
+    if isinstance(event_type, str) and event_type in RESERVED_TYPES:
+        raise AppendRejectedError(
+            f"agent channel cannot append reserved type {event_type!r}"
+        )
+    if human_role is not None and record.get("actor") == human_role:
+        raise AppendRejectedError(
+            f"agent channel cannot append with actor {human_role!r} "
+            "(the configured human role)"
+        )
 
 
 def _acquire(lock_fd: int) -> None:

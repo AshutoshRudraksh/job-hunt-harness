@@ -1,13 +1,16 @@
-"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 pieces 1 and 2).
+"""Append path and writer lock (PLAN v0.3.1 §2.1, S1 pieces 1 to 3).
 
 One append primitive. The lock is POSIX flock(2) on the sidecar
 ``<log_path>.lock``, never on the log file itself.
 
-On the agent channel, an append-time gate (spec v0.1.4 §7.1) runs under
-the lock before anything is written: reserved human-only types are
-rejected, and so is any record whose actor is the configured human
-role. A rejected append writes nothing and leaves the log byte-for-byte
-unchanged.
+An append-time gate runs under the lock before anything is written. On
+the agent channel, reserved human-only types are rejected, and so is
+any record whose actor is the configured human role (spec v0.1.4
+§7.1). On both channels, an event-shaped record — a JSON object
+carrying a ``type`` key — must name exactly one non-null subject among
+process_id, find_id, queue_id, and run_id (spec v0.1.4 §9.4);
+application_id never counts as a subject. A rejected append writes
+nothing and leaves the log byte-for-byte unchanged.
 """
 
 from __future__ import annotations
@@ -23,6 +26,10 @@ from pathlib import Path
 _LOCK_ATTEMPTS = 50
 _LOCK_RETRY_S = 0.1
 _RECOVERY_PREFIX = b"recovery: partial tail preserved: "
+
+# The four event subject keys (spec v0.1.4 §9.4): an event names
+# exactly one of them, non-null. application_id is not a subject.
+SUBJECT_KEYS = ("process_id", "find_id", "queue_id", "run_id")
 
 # Reserved human-only event types (spec v0.1.4 §7.1): an agent channel
 # can never append these; they enter the log only through the human.
@@ -43,7 +50,7 @@ class LockUnavailableError(Exception):
 
 
 class AppendRejectedError(Exception):
-    """Raised when the agent-channel gate rejects an append (spec §7.1)."""
+    """Raised when the append-time gate rejects an append (spec §7.1, §9.4)."""
 
 
 def append_line(
@@ -55,11 +62,14 @@ def append_line(
 ) -> None:
     """Append exactly one newline-terminated line under the writer lock.
 
-    On ``channel="agent"`` the §7.1 gate runs first, under the lock and
-    before any write or partial-tail recovery: a reserved type, or an
-    actor equal to ``human_role`` (when one is configured), raises
-    AppendRejectedError and leaves the log unchanged. On
-    ``channel="human"`` neither check applies.
+    The gate runs first, under the lock and before any write or
+    partial-tail recovery; a violation raises AppendRejectedError and
+    leaves the log unchanged. On ``channel="agent"`` the §7.1 checks
+    apply: a reserved type, or an actor equal to ``human_role`` (when
+    one is configured), is rejected. On both channels the §9.4 subject
+    rule applies to event-shaped records (JSON objects carrying a
+    ``type`` key): exactly one of the four subject keys must be
+    non-null.
     """
     path = Path(log_path)
     lock_path = Path(str(path) + ".lock")
@@ -76,19 +86,31 @@ def append_line(
 
 
 def _check_gate(line: str, *, channel: str, human_role: str | None) -> None:
-    """Enforce the agent-channel rejection gate for one event record.
+    """Enforce the append-time rejection gate for one event record.
 
-    Only the two §7.1 checks live here. A line that is not a JSON object
-    carries no reserved type and no actor, so it passes; validating such
-    lines is a later piece's job, not this gate's.
+    Two rule sets live here. The §9.4 subject rule is a validity rule
+    and applies on both channels; the §7.1 reserved-type and human-role
+    checks are permission rules and apply on the agent channel only. A
+    line that is not a JSON object passes both: it carries no reserved
+    type, no actor, and no subject keys, and validating such lines is a
+    later piece's job, not this gate's. The subject rule is scoped to
+    event-shaped records — objects carrying a ``type`` key — so plain
+    payload lines appended through this primitive stay valid.
     """
-    if channel != "agent":
-        return
     try:
         record = json.loads(line)
     except ValueError:
         return
     if not isinstance(record, dict):
+        return
+    if "type" in record:
+        subjects = [key for key in SUBJECT_KEYS if record.get(key) is not None]
+        if len(subjects) != 1:
+            raise AppendRejectedError(
+                "event must name exactly one non-null subject among "
+                f"{', '.join(SUBJECT_KEYS)}; found {len(subjects)}"
+            )
+    if channel != "agent":
         return
     event_type = record.get("type")
     if isinstance(event_type, str) and event_type in RESERVED_TYPES:
